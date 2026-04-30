@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>嵊泗本岛 · 景点可视化</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+:root {
+  --bg: #f5f3ef;
+  --card: #ffffff;
+  --text: #2c3e50;
+  --muted: #7f8c8d;
+  --accent: #2980b9;
+  --accent-light: #eaf2f8;
+  --danger: #e74c3c;
+  --warn: #f39c12;
+  --green: #27ae60;
+  --border: #e0dcd5;
+  --shadow: 0 2px 12px rgba(0,0,0,.08);
+  --radius: 12px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  height: 100vh; width: 100vw;
+  display: flex;
+  overflow: hidden;
+}
+
+/* === SIDEBAR === */
+.sidebar {
+  width: 380px; min-width: 380px;
+  height: 100vh;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  border-right: 1px solid var(--border);
+  z-index: 1000;
+  box-shadow: var(--shadow);
+}
+
+.sidebar-header {
+  padding: 20px 24px 14px;
+  background: linear-gradient(135deg, #1a5276, #2980b9);
+  color: #fff;
+  flex-shrink: 0;
+}
+.sidebar-header h1 { font-size: 22px; font-weight: 700; }
+.sidebar-header p  { font-size: 13px; opacity: .85; margin-top: 4px; }
+
+/* spot list */
+.spot-list {
+  flex: 1; overflow-y: auto;
+  padding: 12px 16px;
+}
+.spot-list::-webkit-scrollbar { width: 4px; }
+.spot-list::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+
+.spot-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04);
+  transition: all .2s ease;
+  display: flex; gap: 12px; align-items: center;
+}
+.spot-card:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+.spot-card.active { border-color: var(--accent); background: var(--accent-light); }
+
+.spot-card .emoji { font-size: 32px; flex-shrink: 0; line-height: 1; }
+.spot-card .info { flex: 1; min-width: 0; }
+.spot-card .name { font-size: 15px; font-weight: 600; color: var(--text); }
+.spot-card .brief { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* matrix toggle */
+.matrix-section {
+  flex-shrink: 0;
+  border-top: 1px solid var(--border);
+  padding: 10px 16px;
+}
+.matrix-toggle {
+  width: 100%; padding: 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px; font-weight: 600;
+  color: var(--text); cursor: pointer;
+  transition: background .2s;
+}
+.matrix-toggle:hover { background: var(--accent-light); }
+
+.matrix-panel {
+  display: none;
+  max-height: 280px; overflow: auto;
+  margin-top: 8px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.matrix-panel.open { display: block; }
+
+.matrix-panel table {
+  width: 100%; border-collapse: collapse;
+  font-size: 11px;
+}
+.matrix-panel th, .matrix-panel td {
+  padding: 6px 5px; text-align: center;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.matrix-panel th {
+  background: #2c3e50; color: #fff;
+  position: sticky; top: 0; z-index: 1;
+  font-weight: 500;
+}
+.matrix-panel td:first-child, .matrix-panel th:first-child {
+  text-align: left; font-weight: 600;
+  padding-left: 10px;
+}
+.matrix-panel .time-cell { font-weight: 600; }
+.matrix-panel .time-fast { color: var(--green); }
+.matrix-panel .time-mid { color: var(--warn); }
+.matrix-panel .time-slow { color: var(--danger); }
+
+/* === MAP === */
+.map-container { flex: 1; height: 100vh; position: relative; }
+#map { width: 100%; height: 100%; }
+
+/* custom marker styles */
+.custom-marker {
+  display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.25);
+  font-size: 24px; border: 3px solid var(--accent);
+  transition: transform .2s;
+}
+.custom-marker.selected {
+  border-color: var(--danger);
+  transform: scale(1.25);
+  box-shadow: 0 0 0 6px rgba(231,76,60,.25);
+}
+
+/* drive-time label on polylines */
+.drive-label {
+  background: rgba(0,0,0,.78); color: #fff;
+  padding: 3px 8px; border-radius: 10px;
+  font-size: 11px; font-weight: 700;
+  white-space: nowrap; border: none;
+  box-shadow: 0 1px 6px rgba(0,0,0,.3);
+}
+
+/* === DETAIL MODAL === */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.45); z-index: 2000;
+  align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: #fff; border-radius: 16px;
+  max-width: 440px; width: 90%;
+  box-shadow: 0 12px 40px rgba(0,0,0,.25);
+  overflow: hidden;
+  animation: modalIn .25s ease;
+}
+@keyframes modalIn { from { opacity: 0; transform: translateY(20px) scale(.96); } }
+
+.modal-header {
+  padding: 18px 24px 0; display: flex; gap: 14px; align-items: center;
+}
+.modal-header .emoji { font-size: 40px; }
+.modal-header h2 { font-size: 20px; color: var(--text); }
+.modal-body { padding: 14px 24px 10px; }
+.modal-body .desc { font-size: 14px; color: var(--text); line-height: 1.7; }
+
+.modal-times { padding: 0 24px 18px; }
+.modal-times h4 { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.modal-times .time-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 0; font-size: 13px;
+  border-bottom: 1px solid #f0f0f0;
+}
+.modal-times .time-row:last-child { border: none; }
+.modal-times .dest { color: var(--text); }
+.modal-times .mins { font-weight: 700; }
+
+.modal-close {
+  display: block; margin: 0 24px 16px auto;
+  padding: 8px 20px; border-radius: 8px;
+  border: none; background: var(--accent);
+  color: #fff; font-size: 14px; cursor: pointer;
+}
+
+/* === LOADING === */
+.loading-indicator {
+  display: flex; align-items: center; justify-content: center;
+  padding: 40px; color: var(--muted); font-size: 14px;
+}
+.error-message {
+  padding: 20px; color: var(--danger); text-align: center; font-size: 14px;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 768px) {
+  body { flex-direction: column; }
+  .sidebar {
+    width: 100%; min-width: unset;
+    height: auto; max-height: 45vh;
+    flex-shrink: 0; border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-header { padding: 14px 16px 10px; }
+  .sidebar-header h1 { font-size: 18px; }
+  .spot-list { padding: 8px 12px; display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; }
+  .spot-list::-webkit-scrollbar { height: 3px; }
+  .spot-card { flex-shrink: 0; width: 130px; padding: 10px 12px; flex-direction: column; text-align: center; }
+  .spot-card .emoji { font-size: 26px; }
+  .spot-card .name { font-size: 13px; }
+  .spot-card .brief { display: none; }
+  .map-container { flex: 1; height: auto; }
+  .matrix-section { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- === SIDEBAR === -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <h1>🏝️ 嵊泗本岛</h1>
+    <p>泗礁岛 · 景点分布 & 车程时间一览</p>
+  </div>
+
+  <div class="spot-list" id="spotList">
+    <div class="loading-indicator">加载景点数据中...</div>
+  </div>
+
+  <div class="matrix-section">
+    <button class="matrix-toggle" id="matrixToggle">📊 景点间车程矩阵 ▾</button>
+    <div class="matrix-panel" id="matrixPanel"></div>
+  </div>
+</aside>
+
+<!-- === MAP === -->
+<div class="map-container">
+  <div id="map"></div>
+</div>
+
+<!-- === DETAIL MODAL === -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ===== DATA (async load) =====
+let spots = [];
+const driveTime = {};
+
+async function loadData() {
+  try {
+    const [spotsRes, timesRes] = await Promise.all([
+      fetch('api/spots.json'),
+      fetch('api/drive-times.json')
+    ]);
+
+    if (!spotsRes.ok || !timesRes.ok) {
+      throw new Error(`HTTP error: spots=${spotsRes.status}, times=${timesRes.status}`);
+    }
+
+    spots = await spotsRes.json();
+    const timesData = await timesRes.json();
+
+    // build driveTime matrix
+    spots.forEach(s => { driveTime[s.id] = {}; });
+    timesData.pairs.forEach(({ from, to, minutes }) => {
+      driveTime[from][to] = minutes;
+      driveTime[to][from] = minutes;
+    });
+
+    return true;
+  } catch (error) {
+    console.error('Failed to load data:', error);
+    document.getElementById('spotList').innerHTML =
+      '<div class="error-message">数据加载失败，请刷新重试<br><small>' + error.message + '</small></div>';
+    return false;
+  }
+}
+
+// ===== MAP =====
+const map = L.map('map', {
+  center: [30.712, 122.490],
+  zoom: 13,
+  zoomControl: true
+});
+
+// tile layer
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
+  subdomains: 'abcd',
+  maxZoom: 19
+}).addTo(map);
+
+// store markers & polylines
+const markers = {};
+const connectionLayer = L.layerGroup().addTo(map);
+let selectedId = null;
+
+// create custom icon
+function createIcon(emoji, isSelected) {
+  return L.divIcon({
+    html: `<div class="custom-marker${isSelected ? ' selected' : ''}">${emoji}</div>`,
+    className: '',
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
+    popupAnchor: [0, -24]
+  });
+}
+
+// ===== SELECT / CONNECTIONS =====
+function selectSpot(id) {
+  // deselect
+  if (selectedId === id) { clearSelection(); return; }
+
+  selectedId = id;
+  updateMarkerStyles();
+  updateCards();
+  drawConnections();
+  flyToSpot(id);
+}
+
+function clearSelection() {
+  selectedId = null;
+  updateMarkerStyles();
+  updateCards();
+  connectionLayer.clearLayers();
+}
+
+function updateMarkerStyles() {
+  spots.forEach(s => {
+    const m = markers[s.id];
+    m.setIcon(createIcon(s.emoji, s.id === selectedId));
+  });
+}
+
+function flyToSpot(id) {
+  const s = spots.find(x => x.id === id);
+  map.flyTo([s.lat, s.lng], 15, { duration: .8 });
+}
+
+function timeClass(mins) {
+  if (mins <= 8) return 'time-fast';
+  if (mins <= 16) return 'time-mid';
+  return 'time-slow';
+}
+
+function drawConnections() {
+  connectionLayer.clearLayers();
+  if (!selectedId) return;
+
+  const from = spots.find(s => s.id === selectedId);
+
+  spots.forEach(to => {
+    if (to.id === selectedId) return;
+    const mins = driveTime[selectedId][to.id];
+
+    const latlngs = [[from.lat, from.lng], [to.lat, to.lng]];
+    const color = mins <= 8 ? '#27ae60' : mins <= 16 ? '#f39c12' : '#e74c3c';
+
+    const line = L.polyline(latlngs, {
+      color, weight: 3, opacity: .7,
+      dashArray: '8, 6'
+    }).addTo(connectionLayer);
+
+    // midpoint label
+    const mid = [(from.lat + to.lat) / 2, (from.lng + to.lng) / 2];
+    L.marker(mid, {
+      icon: L.divIcon({
+        html: `<span class="drive-label">${mins}分钟</span>`,
+        className: '',
+        iconSize: [0, 0]
+      })
+    }).addTo(connectionLayer);
+  });
+}
+
+// ===== SIDEBAR CARDS =====
+const spotList = document.getElementById('spotList');
+
+function renderCards() {
+  spotList.innerHTML = '';
+  spots.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'spot-card' + (s.id === selectedId ? ' active' : '');
+    card.innerHTML = `
+      <div class="emoji">${s.emoji}</div>
+      <div class="info">
+        <div class="name">${s.name}</div>
+        <div class="brief">${s.desc.slice(0, 30)}...</div>
+      </div>`;
+    card.addEventListener('click', () => {
+      selectSpot(s.id);
+      openDetail(s.id);
+    });
+    spotList.appendChild(card);
+  });
+}
+
+function updateCards() {
+  const cards = spotList.querySelectorAll('.spot-card');
+  cards.forEach((card, i) => {
+    card.classList.toggle('active', spots[i].id === selectedId);
+  });
+}
+
+// ===== DETAIL MODAL =====
+const modalOverlay = document.getElementById('modalOverlay');
+const modal = document.getElementById('modal');
+
+function openDetail(id) {
+  const s = spots.find(x => x.id === id);
+  const times = spots
+    .filter(t => t.id !== id)
+    .map(t => ({ name: t.name, emoji: t.emoji, mins: driveTime[id][t.id] }))
+    .sort((a, b) => a.mins - b.mins);
+
+  modal.innerHTML = `
+    <div class="modal-header">
+      <span class="emoji">${s.emoji}</span>
+      <h2>${s.name}</h2>
+    </div>
+    <div class="modal-body">
+      <p class="desc">${s.desc}</p>
+    </div>
+    <div class="modal-times">
+      <h4>🚗 到各景点车程时间</h4>
+      ${times.map(t => `
+        <div class="time-row">
+          <span class="dest">${t.emoji} ${t.name}</span>
+          <span class="mins ${timeClass(t.mins)}">${t.mins} 分钟</span>
+        </div>`).join('')}
+    </div>
+    <button class="modal-close" onclick="closeDetail()">关闭</button>`;
+
+  modalOverlay.classList.add('open');
+}
+
+function closeDetail() { modalOverlay.classList.remove('open'); }
+modalOverlay.addEventListener('click', (e) => {
+  if (e.target === modalOverlay) closeDetail();
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDetail(); clearSelection(); } });
+
+// ===== DISTANCE MATRIX =====
+const matrixPanel = document.getElementById('matrixPanel');
+const matrixToggle = document.getElementById('matrixToggle');
+
+function renderMatrix() {
+  const names = spots.map(s => s.name);
+
+  let html = '<table><thead><tr><th>景点</th>';
+  names.forEach(n => html += `<th>${n}</th>`);
+  html += '</tr></thead><tbody>';
+
+  spots.forEach((s, i) => {
+    html += `<tr><td>${s.emoji} ${s.name}</td>`;
+    spots.forEach((t, j) => {
+      if (i === j) { html += '<td style="color:#ccc">—</td>'; }
+      else {
+        const mins = driveTime[s.id][t.id];
+        html += `<td class="time-cell ${timeClass(mins)}">${mins}分钟</td>`;
+      }
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  matrixPanel.innerHTML = html;
+}
+
+matrixToggle.addEventListener('click', () => {
+  matrixPanel.classList.toggle('open');
+  matrixToggle.textContent = matrixPanel.classList.contains('open')
+    ? '📊 景点间车程矩阵 ▴' : '📊 景点间车程矩阵 ▾';
+});
+
+// ===== INIT =====
+async function init() {
+  const ok = await loadData();
+  if (!ok) return;
+
+  // create markers
+  spots.forEach(s => {
+    const marker = L.marker([s.lat, s.lng], {
+      icon: createIcon(s.emoji, false),
+      riseOnHover: true
+    }).addTo(map);
+
+    marker.on('click', () => selectSpot(s.id));
+    marker.bindTooltip(s.name, { direction: 'top', offset: [0, -28], className: '' });
+
+    markers[s.id] = marker;
+  });
+
+  renderCards();
+  renderMatrix();
+}
+
+init();
+</script>
+</body>
+</html>

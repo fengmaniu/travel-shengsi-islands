@@ -1,0 +1,32 @@
+{
+  "pairs": [
+    { "from": "caiyuan",    "to": "jihu",        "minutes": 8  },
+    { "from": "caiyuan",    "to": "nanchangtu",  "minutes": 12 },
+    { "from": "caiyuan",    "to": "dabei",       "minutes": 14 },
+    { "from": "caiyuan",    "to": "liujingtan",  "minutes": 22 },
+    { "from": "caiyuan",    "to": "heshangtao",  "minutes": 20 },
+    { "from": "caiyuan",    "to": "yucun",       "minutes": 16 },
+    { "from": "caiyuan",    "to": "jianzhen",    "minutes": 10 },
+    { "from": "jihu",       "to": "nanchangtu",  "minutes": 14 },
+    { "from": "jihu",       "to": "dabei",       "minutes": 10 },
+    { "from": "jihu",       "to": "liujingtan",  "minutes": 16 },
+    { "from": "jihu",       "to": "heshangtao",  "minutes": 14 },
+    { "from": "jihu",       "to": "yucun",       "minutes": 13 },
+    { "from": "jihu",       "to": "jianzhen",    "minutes": 14 },
+    { "from": "nanchangtu", "to": "dabei",       "minutes": 8  },
+    { "from": "nanchangtu", "to": "liujingtan",  "minutes": 16 },
+    { "from": "nanchangtu", "to": "heshangtao",  "minutes": 15 },
+    { "from": "nanchangtu", "to": "yucun",       "minutes": 7  },
+    { "from": "nanchangtu", "to": "jianzhen",    "minutes": 9  },
+    { "from": "dabei",      "to": "liujingtan",  "minutes": 12 },
+    { "from": "dabei",      "to": "heshangtao",  "minutes": 10 },
+    { "from": "dabei",      "to": "yucun",       "minutes": 8  },
+    { "from": "dabei",      "to": "jianzhen",    "minutes": 14 },
+    { "from": "liujingtan", "to": "heshangtao",  "minutes": 5  },
+    { "from": "liujingtan", "to": "yucun",       "minutes": 17 },
+    { "from": "liujingtan", "to": "jianzhen",    "minutes": 22 },
+    { "from": "heshangtao", "to": "yucun",       "minutes": 14 },
+    { "from": "heshangtao", "to": "jianzhen",    "minutes": 20 },
+    { "from": "yucun",      "to": "jianzhen",    "minutes": 12 }
+  ]
+}
