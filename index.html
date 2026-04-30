@@ -16,6 +16,8 @@
   --danger: #e74c3c;
   --warn: #f39c12;
   --green: #27ae60;
+  --orange: #e67e22;
+  --orange-light: #fdf2e9;
   --border: #e0dcd5;
   --shadow: 0 2px 12px rgba(0,0,0,.08);
   --radius: 12px;
@@ -51,14 +53,23 @@ body {
 .sidebar-header h1 { font-size: 22px; font-weight: 700; }
 .sidebar-header p  { font-size: 13px; opacity: .85; margin-top: 4px; }
 
-/* spot list */
-.spot-list {
+/* sidebar scrollable content */
+.sidebar-content {
   flex: 1; overflow-y: auto;
   padding: 12px 16px;
 }
-.spot-list::-webkit-scrollbar { width: 4px; }
-.spot-list::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+.sidebar-content::-webkit-scrollbar { width: 4px; }
+.sidebar-content::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
 
+/* section titles */
+.section-title {
+  font-size: 13px; font-weight: 600; color: var(--muted);
+  margin: 14px 0 8px; padding-left: 4px;
+  text-transform: uppercase; letter-spacing: .5px;
+}
+.section-title:first-child { margin-top: 0; }
+
+/* spot list */
 .spot-card {
   background: var(--card);
   border-radius: var(--radius);
@@ -78,12 +89,100 @@ body {
 .spot-card .name { font-size: 15px; font-weight: 600; color: var(--text); }
 .spot-card .brief { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* matrix toggle */
-.matrix-section {
-  flex-shrink: 0;
-  border-top: 1px solid var(--border);
-  padding: 10px 16px;
+/* === WEATHER PANEL === */
+.weather-panel {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04);
+  margin-bottom: 10px;
 }
+.weather-current {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 10px;
+}
+.weather-current .weather-icon { font-size: 36px; }
+.weather-current .weather-info { flex: 1; }
+.weather-current .temp { font-size: 24px; font-weight: 700; color: var(--text); }
+.weather-current .weather-desc { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.weather-current .weather-detail { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.weather-forecast {
+  display: flex; gap: 6px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.forecast-day {
+  flex: 1; text-align: center;
+  padding: 6px 4px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+.forecast-day .day-name { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.forecast-day .day-icon { font-size: 20px; margin-bottom: 2px; }
+.forecast-day .day-temp { font-size: 11px; font-weight: 600; color: var(--text); }
+
+/* === FOOD PANEL === */
+.food-tabs {
+  display: flex; gap: 8px; margin-bottom: 10px;
+}
+.food-tab {
+  flex: 1; padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 13px; font-weight: 600;
+  color: var(--text); cursor: pointer;
+  text-align: center; transition: all .2s;
+}
+.food-tab:hover { background: var(--accent-light); }
+.food-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.specialty-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.specialty-item {
+  background: var(--card);
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04);
+  text-align: center;
+  transition: transform .2s;
+}
+.specialty-item:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.specialty-item .s-emoji { font-size: 28px; margin-bottom: 4px; }
+.specialty-item .s-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.specialty-item .s-season { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.restaurant-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04);
+  transition: all .2s ease;
+}
+.restaurant-card:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+.restaurant-card.active { border-color: var(--orange); background: var(--orange-light); }
+.restaurant-card .r-header { display: flex; align-items: center; gap: 10px; }
+.restaurant-card .r-emoji { font-size: 26px; }
+.restaurant-card .r-name { font-size: 14px; font-weight: 600; color: var(--text); }
+.restaurant-card .r-rating { font-size: 12px; color: var(--warn); font-weight: 700; margin-left: auto; }
+.restaurant-card .r-meta { font-size: 12px; color: var(--muted); margin-top: 6px; display: flex; gap: 12px; }
+.restaurant-card .r-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.restaurant-card .r-tag {
+  font-size: 11px; padding: 2px 8px;
+  background: var(--bg); border-radius: 10px;
+  color: var(--muted);
+}
+
+.food-tab-content { display: none; }
+.food-tab-content.active { display: block; }
+
+/* === MATRIX PANEL === */
 .matrix-toggle {
   width: 100%; padding: 10px;
   background: var(--card);
@@ -92,13 +191,14 @@ body {
   font-size: 14px; font-weight: 600;
   color: var(--text); cursor: pointer;
   transition: background .2s;
+  margin-bottom: 10px;
 }
 .matrix-toggle:hover { background: var(--accent-light); }
 
 .matrix-panel {
   display: none;
   max-height: 280px; overflow: auto;
-  margin-top: 8px;
+  margin-bottom: 10px;
   background: var(--card);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -141,6 +241,20 @@ body {
   transition: transform .2s;
 }
 .custom-marker.selected {
+  border-color: var(--danger);
+  transform: scale(1.25);
+  box-shadow: 0 0 0 6px rgba(231,76,60,.25);
+}
+
+/* restaurant marker */
+.restaurant-marker {
+  display: flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 50%;
+  background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.25);
+  font-size: 20px; border: 3px solid var(--orange);
+  transition: transform .2s;
+}
+.restaurant-marker.selected {
   border-color: var(--danger);
   transform: scale(1.25);
   box-shadow: 0 0 0 6px rgba(231,76,60,.25);
@@ -191,6 +305,28 @@ body {
 .modal-times .dest { color: var(--text); }
 .modal-times .mins { font-weight: 700; }
 
+.modal-meta { padding: 0 24px 14px; }
+.modal-meta .meta-row {
+  display: flex; justify-content: space-between;
+  font-size: 13px; padding: 4px 0;
+  color: var(--text);
+}
+.modal-meta .meta-label { color: var(--muted); }
+.modal-tags { padding: 0 24px 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+.modal-tags .tag {
+  font-size: 12px; padding: 3px 10px;
+  background: var(--accent-light); border-radius: 12px;
+  color: var(--accent);
+}
+.modal-recommend { padding: 0 24px 14px; }
+.modal-recommend h4 { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.modal-recommend .rec-list { display: flex; gap: 6px; flex-wrap: wrap; }
+.modal-recommend .rec-item {
+  font-size: 12px; padding: 3px 10px;
+  background: var(--orange-light); border-radius: 12px;
+  color: var(--orange);
+}
+
 .modal-close {
   display: block; margin: 0 24px 16px auto;
   padding: 8px 20px; border-radius: 8px;
@@ -218,14 +354,14 @@ body {
   }
   .sidebar-header { padding: 14px 16px 10px; }
   .sidebar-header h1 { font-size: 18px; }
-  .spot-list { padding: 8px 12px; display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; }
-  .spot-list::-webkit-scrollbar { height: 3px; }
-  .spot-card { flex-shrink: 0; width: 130px; padding: 10px 12px; flex-direction: column; text-align: center; }
+  .sidebar-content { padding: 8px 12px; }
+  .spot-card { padding: 10px 12px; }
   .spot-card .emoji { font-size: 26px; }
   .spot-card .name { font-size: 13px; }
   .spot-card .brief { display: none; }
   .map-container { flex: 1; height: auto; }
-  .matrix-section { display: none; }
+  .weather-forecast { flex-wrap: wrap; }
+  .forecast-day { min-width: 60px; }
 }
 </style>
 </head>
@@ -235,16 +371,11 @@ body {
 <aside class="sidebar">
   <div class="sidebar-header">
     <h1>🏝️ 嵊泗本岛</h1>
-    <p>泗礁岛 · 景点分布 & 车程时间一览</p>
+    <p>泗礁岛 · 景点分布 & 美食 & 天气</p>
   </div>
 
-  <div class="spot-list" id="spotList">
-    <div class="loading-indicator">加载景点数据中...</div>
-  </div>
-
-  <div class="matrix-section">
-    <button class="matrix-toggle" id="matrixToggle">📊 景点间车程矩阵 ▾</button>
-    <div class="matrix-panel" id="matrixPanel"></div>
+  <div class="sidebar-content" id="sidebarContent">
+    <div class="loading-indicator">加载数据中...</div>
   </div>
 </aside>
 
@@ -260,15 +391,17 @@ body {
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-// ===== DATA (async load) =====
+// ===== DATA =====
 let spots = [];
+let foodData = { specialties: [], restaurants: [] };
 const driveTime = {};
 
 async function loadData() {
   try {
-    const [spotsRes, timesRes] = await Promise.all([
+    const [spotsRes, timesRes, foodRes] = await Promise.all([
       fetch('api/spots.json'),
-      fetch('api/drive-times.json')
+      fetch('api/drive-times.json'),
+      fetch('api/food.json')
     ]);
 
     if (!spotsRes.ok || !timesRes.ok) {
@@ -277,6 +410,10 @@ async function loadData() {
 
     spots = await spotsRes.json();
     const timesData = await timesRes.json();
+
+    if (foodRes.ok) {
+      foodData = await foodRes.json();
+    }
 
     // build driveTime matrix
     spots.forEach(s => { driveTime[s.id] = {}; });
@@ -288,10 +425,71 @@ async function loadData() {
     return true;
   } catch (error) {
     console.error('Failed to load data:', error);
-    document.getElementById('spotList').innerHTML =
+    document.getElementById('sidebarContent').innerHTML =
       '<div class="error-message">数据加载失败，请刷新重试<br><small>' + error.message + '</small></div>';
     return false;
   }
+}
+
+// ===== WEATHER =====
+function weatherCodeToInfo(code) {
+  const map = {
+    0: ['☀️', '晴'], 1: ['🌤️', '大部晴'], 2: ['⛅', '局部多云'], 3: ['☁️', '多云'],
+    45: ['🌫️', '雾'], 48: ['🌫️', '雾凇'],
+    51: ['🌦️', '小毛毛雨'], 53: ['🌦️', '中毛毛雨'], 55: ['🌧️', '大毛毛雨'],
+    61: ['🌧️', '小雨'], 63: ['🌧️', '中雨'], 65: ['🌧️', '大雨'],
+    66: ['🌨️', '冻雨'], 67: ['🌨️', '大冻雨'],
+    71: ['🌨️', '小雪'], 73: ['❄️', '中雪'], 75: ['❄️', '大雪'], 77: ['🌨️', '雪粒'],
+    80: ['🌦️', '小阵雨'], 81: ['🌧️', '中阵雨'], 82: ['⛈️', '大阵雨'],
+    85: ['🌨️', '小阵雪'], 86: ['❄️', '大阵雪'],
+    95: ['⛈️', '雷雨'], 96: ['⛈️', '雷冰雹'], 99: ['⛈️', '雷冰雹']
+  };
+  return map[code] || ['🌤️', '未知'];
+}
+
+async function loadWeather() {
+  try {
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=30.712&longitude=122.490&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia/Shanghai&forecast_days=5';
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('Weather API error');
+    const data = await res.json();
+    renderWeather(data);
+  } catch (e) {
+    console.warn('Weather load failed:', e);
+    document.getElementById('weatherPanel').innerHTML = '<div style="font-size:13px;color:var(--muted);text-align:center;padding:10px;">天气加载失败</div>';
+  }
+}
+
+function renderWeather(data) {
+  const cur = data.current;
+  const daily = data.daily;
+  const [icon, desc] = weatherCodeToInfo(cur.weather_code);
+
+  const dayNames = ['周日','周一','周二','周三','周四','周五','周六'];
+
+  let forecastHtml = '';
+  for (let i = 1; i < Math.min(5, daily.time.length); i++) {
+    const d = new Date(daily.time[i]);
+    const dayName = dayNames[d.getDay()];
+    const [dIcon] = weatherCodeToInfo(daily.weather_code[i]);
+    forecastHtml += `
+      <div class="forecast-day">
+        <div class="day-name">${dayName}</div>
+        <div class="day-icon">${dIcon}</div>
+        <div class="day-temp">${Math.round(daily.temperature_2m_min[i])}°/${Math.round(daily.temperature_2m_max[i])}°</div>
+      </div>`;
+  }
+
+  document.getElementById('weatherPanel').innerHTML = `
+    <div class="weather-current">
+      <div class="weather-icon">${icon}</div>
+      <div class="weather-info">
+        <div class="temp">${Math.round(cur.temperature_2m)}°C</div>
+        <div class="weather-desc">${desc} · 体感${Math.round(cur.apparent_temperature)}°C</div>
+        <div class="weather-detail">💧${cur.relative_humidity_2m}% · 💨${cur.wind_speed_10m}km/h</div>
+      </div>
+    </div>
+    <div class="weather-forecast">${forecastHtml}</div>`;
 }
 
 // ===== MAP =====
@@ -301,19 +499,18 @@ const map = L.map('map', {
   zoomControl: true
 });
 
-// tile layer
 L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
   subdomains: 'abcd',
   maxZoom: 19
 }).addTo(map);
 
-// store markers & polylines
 const markers = {};
+const restaurantMarkers = {};
 const connectionLayer = L.layerGroup().addTo(map);
 let selectedId = null;
+let selectedRestaurantId = null;
 
-// create custom icon
 function createIcon(emoji, isSelected) {
   return L.divIcon({
     html: `<div class="custom-marker${isSelected ? ' selected' : ''}">${emoji}</div>`,
@@ -324,12 +521,21 @@ function createIcon(emoji, isSelected) {
   });
 }
 
-// ===== SELECT / CONNECTIONS =====
-function selectSpot(id) {
-  // deselect
-  if (selectedId === id) { clearSelection(); return; }
+function createRestaurantIcon(emoji, isSelected) {
+  return L.divIcon({
+    html: `<div class="restaurant-marker${isSelected ? ' selected' : ''}">${emoji}</div>`,
+    className: '',
+    iconSize: [38, 38],
+    iconAnchor: [19, 19],
+    popupAnchor: [0, -20]
+  });
+}
 
+// ===== SPOT SELECTION =====
+function selectSpot(id) {
+  if (selectedId === id) { clearSelection(); return; }
   selectedId = id;
+  selectedRestaurantId = null;
   updateMarkerStyles();
   updateCards();
   drawConnections();
@@ -345,8 +551,12 @@ function clearSelection() {
 
 function updateMarkerStyles() {
   spots.forEach(s => {
-    const m = markers[s.id];
-    m.setIcon(createIcon(s.emoji, s.id === selectedId));
+    markers[s.id].setIcon(createIcon(s.emoji, s.id === selectedId));
+  });
+  foodData.restaurants.forEach(r => {
+    if (restaurantMarkers[r.id]) {
+      restaurantMarkers[r.id].setIcon(createRestaurantIcon(r.emoji, r.id === selectedRestaurantId));
+    }
   });
 }
 
@@ -375,142 +585,246 @@ function drawConnections() {
     const color = mins <= 8 ? '#27ae60' : mins <= 16 ? '#f39c12' : '#e74c3c';
 
     const line = L.polyline(latlngs, {
-      color, weight: 3, opacity: .7,
-      dashArray: '8, 6'
+      color,
+      weight: 3,
+      opacity: .7,
+      dashArray: '8,6'
     }).addTo(connectionLayer);
 
-    // midpoint label
-    const mid = [(from.lat + to.lat) / 2, (from.lng + to.lng) / 2];
+    const mid = [(from.lat + to.lat)/2, (from.lng + to.lng)/2];
     L.marker(mid, {
       icon: L.divIcon({
-        html: `<span class="drive-label">${mins}分钟</span>`,
+        html: `<div class="drive-label">${mins}分钟</div>`,
         className: '',
-        iconSize: [0, 0]
+        iconSize: [60, 20],
+        iconAnchor: [30, 10]
       })
     }).addTo(connectionLayer);
   });
 }
 
-// ===== SIDEBAR CARDS =====
-const spotList = document.getElementById('spotList');
+// ===== RESTAURANT SELECTION =====
+function selectRestaurant(id) {
+  if (selectedRestaurantId === id) {
+    selectedRestaurantId = null;
+    updateMarkerStyles();
+    updateRestaurantCards();
+    return;
+  }
+  selectedRestaurantId = id;
+  selectedId = null;
+  updateMarkerStyles();
+  updateCards();
+  updateRestaurantCards();
+  connectionLayer.clearLayers();
 
-function renderCards() {
-  spotList.innerHTML = '';
-  spots.forEach(s => {
-    const card = document.createElement('div');
-    card.className = 'spot-card' + (s.id === selectedId ? ' active' : '');
-    card.innerHTML = `
-      <div class="emoji">${s.emoji}</div>
-      <div class="info">
-        <div class="name">${s.name}</div>
-        <div class="brief">${s.desc.slice(0, 30)}...</div>
-      </div>`;
-    card.addEventListener('click', () => {
-      selectSpot(s.id);
-      openDetail(s.id);
-    });
-    spotList.appendChild(card);
+  const r = foodData.restaurants.find(x => x.id === id);
+  map.flyTo([r.lat, r.lng], 16, { duration: .8 });
+}
+
+function updateRestaurantCards() {
+  document.querySelectorAll('.restaurant-card').forEach(card => {
+    card.classList.toggle('active', card.dataset.id === selectedRestaurantId);
   });
 }
 
+// ===== CARDS =====
 function updateCards() {
-  const cards = spotList.querySelectorAll('.spot-card');
-  cards.forEach((card, i) => {
-    card.classList.toggle('active', spots[i].id === selectedId);
+  document.querySelectorAll('.spot-card').forEach(card => {
+    card.classList.toggle('active', card.dataset.id === selectedId);
+  });
+  document.querySelectorAll('.restaurant-card').forEach(card => {
+    card.classList.remove('active');
   });
 }
 
-// ===== DETAIL MODAL =====
-const modalOverlay = document.getElementById('modalOverlay');
-const modal = document.getElementById('modal');
-
-function openDetail(id) {
+// ===== DETAIL MODAL (spot) =====
+function openSpotDetail(id) {
   const s = spots.find(x => x.id === id);
-  const times = spots
-    .filter(t => t.id !== id)
-    .map(t => ({ name: t.name, emoji: t.emoji, mins: driveTime[id][t.id] }))
-    .sort((a, b) => a.mins - b.mins);
+  const overlay = document.getElementById('modalOverlay');
+  const modal = document.getElementById('modal');
+
+  let timesHtml = '';
+  spots.forEach(other => {
+    if (other.id === id) return;
+    const mins = driveTime[id][other.id];
+    timesHtml += `<div class="time-row"><span class="dest">${other.emoji} ${other.name}</span><span class="mins ${timeClass(mins)}">${mins}分钟</span></div>`;
+  });
 
   modal.innerHTML = `
-    <div class="modal-header">
-      <span class="emoji">${s.emoji}</span>
-      <h2>${s.name}</h2>
-    </div>
-    <div class="modal-body">
-      <p class="desc">${s.desc}</p>
-    </div>
-    <div class="modal-times">
-      <h4>🚗 到各景点车程时间</h4>
-      ${times.map(t => `
-        <div class="time-row">
-          <span class="dest">${t.emoji} ${t.name}</span>
-          <span class="mins ${timeClass(t.mins)}">${t.mins} 分钟</span>
-        </div>`).join('')}
-    </div>
-    <button class="modal-close" onclick="closeDetail()">关闭</button>`;
+    <div class="modal-header"><span class="emoji">${s.emoji}</span><h2>${s.name}</h2></div>
+    <div class="modal-body"><p class="desc">${s.desc}</p></div>
+    <div class="modal-times"><h4>🚗 车程时间</h4>${timesHtml}</div>
+    <button class="modal-close" onclick="closeModal()">关闭</button>`;
 
-  modalOverlay.classList.add('open');
+  overlay.classList.add('open');
 }
 
-function closeDetail() { modalOverlay.classList.remove('open'); }
-modalOverlay.addEventListener('click', (e) => {
-  if (e.target === modalOverlay) closeDetail();
+// ===== DETAIL MODAL (restaurant) =====
+function openRestaurantDetail(id) {
+  const r = foodData.restaurants.find(x => x.id === id);
+  const overlay = document.getElementById('modalOverlay');
+  const modal = document.getElementById('modal');
+
+  const tagsHtml = r.tags.map(t => `<span class="tag">${t}</span>`).join('');
+  const recHtml = r.recommended.map(t => `<span class="rec-item">${t}</span>`).join('');
+
+  modal.innerHTML = `
+    <div class="modal-header"><span class="emoji">${r.emoji}</span><h2>${r.name}</h2></div>
+    <div class="modal-body"><p class="desc">${r.desc}</p></div>
+    <div class="modal-meta">
+      <div class="meta-row"><span class="meta-label">📍 地址</span><span>${r.address}</span></div>
+      <div class="meta-row"><span class="meta-label">💰 人均</span><span>${r.priceRange}</span></div>
+      <div class="meta-row"><span class="meta-label">⭐ 评分</span><span style="color:var(--warn);font-weight:700;">${r.rating}</span></div>
+    </div>
+    <div class="modal-tags">${tagsHtml}</div>
+    <div class="modal-recommend"><h4>🍽️ 推荐菜品</h4><div class="rec-list">${recHtml}</div></div>
+    <button class="modal-close" onclick="closeModal()">关闭</button>`;
+
+  overlay.classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+// close modal on overlay click
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
 });
 
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDetail(); clearSelection(); } });
+// ===== RENDER SIDEBAR =====
+function renderSidebar() {
+  const container = document.getElementById('sidebarContent');
 
-// ===== DISTANCE MATRIX =====
-const matrixPanel = document.getElementById('matrixPanel');
-const matrixToggle = document.getElementById('matrixToggle');
+  // Weather section
+  let html = '<div class="section-title">🌤️ 实时天气</div>';
+  html += '<div class="weather-panel" id="weatherPanel"><div class="loading-indicator" style="padding:20px;">加载天气中...</div></div>';
+
+  // Spots section
+  html += '<div class="section-title">📍 景点</div>';
+  spots.forEach(s => {
+    html += `
+      <div class="spot-card" data-id="${s.id}" onclick="selectSpot('${s.id}')">
+        <span class="emoji">${s.emoji}</span>
+        <div class="info">
+          <div class="name">${s.name}</div>
+          <div class="brief">${s.desc}</div>
+        </div>
+      </div>`;
+  });
+
+  // Drive time matrix
+  html += '<div class="section-title">🚗 车程矩阵</div>';
+  html += '<button class="matrix-toggle" id="matrixToggle">📊 景点间车程矩阵 ▾</button>';
+  html += '<div class="matrix-panel" id="matrixPanel"></div>';
+
+  // Food section
+  html += '<div class="section-title">🍽️ 美食推荐</div>';
+  html += '<div class="food-tabs"><button class="food-tab active" data-tab="specialties">特色美食</button><button class="food-tab" data-tab="restaurants">推荐餐馆</button></div>';
+
+  // Specialties
+  html += '<div class="food-tab-content active" id="tabSpecialties"><div class="specialty-grid">';
+  foodData.specialties.forEach(s => {
+    html += `
+      <div class="specialty-item" title="${s.desc}">
+        <div class="s-emoji">${s.emoji}</div>
+        <div class="s-name">${s.name}</div>
+        <div class="s-season">${s.season}</div>
+      </div>`;
+  });
+  html += '</div></div>';
+
+  // Restaurants
+  html += '<div class="food-tab-content" id="tabRestaurants">';
+  foodData.restaurants.forEach(r => {
+    html += `
+      <div class="restaurant-card" data-id="${r.id}" onclick="selectRestaurant('${r.id}')">
+        <div class="r-header">
+          <span class="r-emoji">${r.emoji}</span>
+          <span class="r-name">${r.name}</span>
+          <span class="r-rating">⭐${r.rating}</span>
+        </div>
+        <div class="r-meta"><span>${r.priceRange}</span><span>${r.address}</span></div>
+        <div class="r-tags">${r.tags.map(t => `<span class="r-tag">${t}</span>`).join('')}</div>
+      </div>`;
+  });
+  html += '</div>';
+
+  container.innerHTML = html;
+
+  // Matrix toggle
+  document.getElementById('matrixToggle').addEventListener('click', () => {
+    document.getElementById('matrixPanel').classList.toggle('open');
+  });
+
+  // Food tabs
+  document.querySelectorAll('.food-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.food-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.food-tab-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      const target = tab.dataset.tab === 'specialties' ? 'tabSpecialties' : 'tabRestaurants';
+      document.getElementById(target).classList.add('active');
+    });
+  });
+
+  // Render matrix table
+  renderMatrix();
+}
 
 function renderMatrix() {
-  const names = spots.map(s => s.name);
-
-  let html = '<table><thead><tr><th>景点</th>';
-  names.forEach(n => html += `<th>${n}</th>`);
+  const panel = document.getElementById('matrixPanel');
+  let html = '<table><thead><tr><th></th>';
+  spots.forEach(s => { html += `<th>${s.name.slice(0,2)}</th>`; });
   html += '</tr></thead><tbody>';
 
-  spots.forEach((s, i) => {
-    html += `<tr><td>${s.emoji} ${s.name}</td>`;
-    spots.forEach((t, j) => {
-      if (i === j) { html += '<td style="color:#ccc">—</td>'; }
-      else {
-        const mins = driveTime[s.id][t.id];
-        html += `<td class="time-cell ${timeClass(mins)}">${mins}分钟</td>`;
+  spots.forEach(from => {
+    html += `<tr><td>${from.name}</td>`;
+    spots.forEach(to => {
+      if (from.id === to.id) {
+        html += '<td>-</td>';
+      } else {
+        const mins = driveTime[from.id][to.id];
+        html += `<td class="time-cell ${timeClass(mins)}">${mins}'</td>`;
       }
     });
     html += '</tr>';
   });
   html += '</tbody></table>';
-  matrixPanel.innerHTML = html;
+  panel.innerHTML = html;
 }
-
-matrixToggle.addEventListener('click', () => {
-  matrixPanel.classList.toggle('open');
-  matrixToggle.textContent = matrixPanel.classList.contains('open')
-    ? '📊 景点间车程矩阵 ▴' : '📊 景点间车程矩阵 ▾';
-});
 
 // ===== INIT =====
 async function init() {
   const ok = await loadData();
   if (!ok) return;
 
-  // create markers
+  // Render sidebar
+  renderSidebar();
+
+  // Create spot markers
   spots.forEach(s => {
-    const marker = L.marker([s.lat, s.lng], {
-      icon: createIcon(s.emoji, false),
-      riseOnHover: true
-    }).addTo(map);
-
-    marker.on('click', () => selectSpot(s.id));
-    marker.bindTooltip(s.name, { direction: 'top', offset: [0, -28], className: '' });
-
-    markers[s.id] = marker;
+    const m = L.marker([s.lat, s.lng], { icon: createIcon(s.emoji, false) }).addTo(map);
+    m.on('click', () => {
+      selectSpot(s.id);
+      openSpotDetail(s.id);
+    });
+    markers[s.id] = m;
   });
 
-  renderCards();
-  renderMatrix();
+  // Create restaurant markers
+  foodData.restaurants.forEach(r => {
+    const m = L.marker([r.lat, r.lng], { icon: createRestaurantIcon(r.emoji, false) }).addTo(map);
+    m.on('click', () => {
+      selectRestaurant(r.id);
+      openRestaurantDetail(r.id);
+    });
+    restaurantMarkers[r.id] = m;
+  });
+
+  // Load weather (non-blocking)
+  loadWeather();
 }
 
 init();
