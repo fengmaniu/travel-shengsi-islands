@@ -182,6 +182,130 @@ body {
 .food-tab-content { display: none; }
 .food-tab-content.active { display: block; }
 
+/* === FERRY PANEL === */
+.ferry-panel {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04);
+  margin-bottom: 10px;
+}
+.ferry-route {
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px; margin-bottom: 12px;
+  padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.ferry-route .route-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent);
+}
+.ferry-route .route-line {
+  flex: 1; height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--green));
+  position: relative;
+}
+.ferry-route .route-line::after {
+  content: '➤'; position: absolute; right: -2px; top: -7px;
+  font-size: 10px; color: var(--green);
+}
+.ferry-route .route-name {
+  font-size: 13px; font-weight: 600; color: var(--text);
+}
+.ferry-route .route-emoji {
+  font-size: 20px;
+}
+.ferry-info {
+  display: flex; gap: 12px; margin-bottom: 12px;
+  font-size: 12px; color: var(--muted);
+}
+.ferry-info span {
+  background: var(--bg); padding: 4px 10px;
+  border-radius: 12px;
+}
+.ferry-tabs {
+  display: flex; gap: 8px; margin-bottom: 10px;
+}
+.ferry-tab {
+  flex: 1; padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 12px; font-weight: 600;
+  color: var(--text); cursor: pointer;
+  text-align: center; transition: all .2s;
+}
+.ferry-tab:hover { background: var(--accent-light); }
+.ferry-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.ferry-schedule {
+  display: none;
+}
+.ferry-schedule.active { display: block; }
+.ferry-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.ferry-item:last-child { border-bottom: none; }
+.ferry-item .ferry-type {
+  font-size: 11px; padding: 2px 8px;
+  background: var(--accent-light); border-radius: 10px;
+  color: var(--accent); font-weight: 600;
+  white-space: nowrap;
+}
+.ferry-item .ferry-type.slow {
+  background: var(--orange-light);
+  color: var(--orange);
+}
+.ferry-item .ferry-time {
+  flex: 1;
+}
+.ferry-item .ferry-depart {
+  font-size: 14px; font-weight: 700; color: var(--text);
+}
+.ferry-item .ferry-arrive {
+  font-size: 11px; color: var(--muted);
+}
+.ferry-item .ferry-duration {
+  font-size: 11px; color: var(--muted);
+  text-align: right;
+}
+.ferry-item .ferry-price {
+  font-size: 11px; color: var(--green);
+  font-weight: 600;
+}
+.ferry-notes {
+  margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.ferry-notes h4 {
+  font-size: 12px; color: var(--muted); margin-bottom: 8px;
+}
+.ferry-notes ul {
+  list-style: none; padding: 0; margin: 0;
+}
+.ferry-notes li {
+  font-size: 11px; color: var(--text);
+  padding: 4px 0; padding-left: 14px;
+  position: relative;
+}
+.ferry-notes li::before {
+  content: '•'; position: absolute; left: 0;
+  color: var(--accent);
+}
+.ferry-booking {
+  margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex; gap: 8px; flex-wrap: wrap;
+}
+.ferry-booking a, .ferry-booking span {
+  font-size: 11px; padding: 4px 10px;
+  background: var(--green); color: #fff;
+  border-radius: 12px; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.ferry-booking span {
+  background: var(--bg); color: var(--text);
+}
+
 /* === MATRIX PANEL === */
 .matrix-toggle {
   width: 100%; padding: 10px;
@@ -394,14 +518,16 @@ body {
 // ===== DATA =====
 let spots = [];
 let foodData = { specialties: [], restaurants: [] };
+let ferryData = null;
 const driveTime = {};
 
 async function loadData() {
   try {
-    const [spotsRes, timesRes, foodRes] = await Promise.all([
+    const [spotsRes, timesRes, foodRes, ferryRes] = await Promise.all([
       fetch('api/spots.json'),
       fetch('api/drive-times.json'),
-      fetch('api/food.json')
+      fetch('api/food.json'),
+      fetch('api/ferry.json')
     ]);
 
     if (!spotsRes.ok || !timesRes.ok) {
@@ -413,6 +539,10 @@ async function loadData() {
 
     if (foodRes.ok) {
       foodData = await foodRes.json();
+    }
+
+    if (ferryRes.ok) {
+      ferryData = await ferryRes.json();
     }
 
     // build driveTime matrix
@@ -697,8 +827,15 @@ document.getElementById('modalOverlay').addEventListener('click', e => {
 function renderSidebar() {
   const container = document.getElementById('sidebarContent');
 
+  // Ferry section
+  let html = '';
+  if (ferryData) {
+    html += '<div class="section-title">🚢 船班信息</div>';
+    html += renderFerryPanel();
+  }
+
   // Weather section
-  let html = '<div class="section-title">🌤️ 实时天气</div>';
+  html += '<div class="section-title">🌤️ 实时天气</div>';
   html += '<div class="weather-panel" id="weatherPanel"><div class="loading-indicator" style="padding:20px;">加载天气中...</div></div>';
 
   // Spots section
@@ -795,6 +932,93 @@ function renderMatrix() {
   panel.innerHTML = html;
 }
 
+function renderFerryPanel() {
+  const route = ferryData.route;
+  let html = '<div class="ferry-panel">';
+
+  // Route header
+  html += `<div class="ferry-route">
+    <span class="route-emoji">${route.fromEmoji}</span>
+    <span class="route-name">${route.from}</span>
+    <div class="route-line"></div>
+    <span class="route-name">${route.to}</span>
+    <span class="route-emoji">${route.toEmoji}</span>
+  </div>`;
+
+  // Route info
+  html += `<div class="ferry-info">
+    <span>📏 ${route.distance}</span>
+    <span>⚡ ${route.duration.fast}</span>
+  </div>`;
+
+  // Tabs
+  html += `<div class="ferry-tabs">
+    <button class="ferry-tab active" data-tab="weekday">工作日</button>
+    <button class="ferry-tab" data-tab="weekend">周末/节假日</button>
+  </div>`;
+
+  // Weekday schedule
+  html += '<div class="ferry-schedule active" id="ferryWeekday">';
+  ferryData.schedules.weekday.forEach(item => {
+    const typeClass = item.type === '客滚船' ? 'slow' : '';
+    html += `<div class="ferry-item">
+      <span class="ferry-type ${typeClass}">${item.type}</span>
+      <div class="ferry-time">
+        <div class="ferry-depart">${item.departure} <small>出发</small></div>
+        <div class="ferry-arrive">${item.arrival} 到达 · ${item.duration}</div>
+      </div>
+      <div class="ferry-price">${item.price}</div>
+    </div>`;
+  });
+  html += '</div>';
+
+  // Weekend schedule
+  html += '<div class="ferry-schedule" id="ferryWeekend">';
+  ferryData.schedules.weekend.forEach(item => {
+    const typeClass = item.type === '客滚船' ? 'slow' : '';
+    html += `<div class="ferry-item">
+      <span class="ferry-type ${typeClass}">${item.type}</span>
+      <div class="ferry-time">
+        <div class="ferry-depart">${item.departure} <small>出发</small></div>
+        <div class="ferry-arrive">${item.arrival} 到达 · ${item.duration}</div>
+      </div>
+      <div class="ferry-price">${item.price}</div>
+    </div>`;
+  });
+  html += '</div>';
+
+  // Notes
+  html += `<div class="ferry-notes">
+    <h4>📌 注意事项</h4>
+    <ul>`;
+  ferryData.notes.forEach(note => {
+    html += `<li>${note}</li>`;
+  });
+  html += `</ul></div>`;
+
+  // Booking info
+  html += `<div class="ferry-booking">
+    <a href="${ferryData.booking.website}" target="_blank">🌐 官网购票</a>
+    <span>📱 微信: ${ferryData.booking.wechat}</span>
+    <span>📞 ${ferryData.booking.phone}</span>
+  </div>`;
+
+  html += '</div>';
+  return html;
+}
+
+function initFerryTabs() {
+  document.querySelectorAll('.ferry-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.ferry-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.ferry-schedule').forEach(s => s.classList.remove('active'));
+      tab.classList.add('active');
+      const target = tab.dataset.tab === 'weekday' ? 'ferryWeekday' : 'ferryWeekend';
+      document.getElementById(target).classList.add('active');
+    });
+  });
+}
+
 // ===== INIT =====
 async function init() {
   const ok = await loadData();
@@ -802,6 +1026,11 @@ async function init() {
 
   // Render sidebar
   renderSidebar();
+
+  // Init ferry tabs
+  if (ferryData) {
+    initFerryTabs();
+  }
 
   // Create spot markers
   spots.forEach(s => {

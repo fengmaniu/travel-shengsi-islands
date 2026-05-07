@@ -1,0 +1,43 @@
+{
+  "route": {
+    "from": "沈家湾客运码头",
+    "fromEmoji": "⚓",
+    "to": "泗礁岛（李柱山码头）",
+    "toEmoji": "🏝️",
+    "distance": "约27海里",
+    "duration": {
+      "fast": "约1小时",
+      "normal": "约1.5-2小时"
+    }
+  },
+  "schedules": {
+    "weekday": [
+      { "type": "高速客船", "departure": "09:25", "arrival": "10:25", "duration": "60分钟", "price": "约55-75元" },
+      { "type": "高速客船", "departure": "11:30", "arrival": "12:30", "duration": "60分钟", "price": "约55-75元" },
+      { "type": "客滚船", "departure": "14:00", "arrival": "15:30", "duration": "90分钟", "price": "约45-65元" },
+      { "type": "高速客船", "departure": "16:00", "arrival": "17:00", "duration": "60分钟", "price": "约55-75元" },
+      { "type": "客滚船", "departure": "18:00", "arrival": "19:30", "duration": "90分钟", "price": "约45-65元" }
+    ],
+    "weekend": [
+      { "type": "高速客船", "departure": "08:30", "arrival": "09:30", "duration": "60分钟", "price": "约55-75元" },
+      { "type": "高速客船", "departure": "09:25", "arrival": "10:25", "duration": "60分钟", "price": "约55-75元" },
+      { "type": "高速客船", "departure": "11:30", "arrival": "12:30", "duration": "60分钟", "price": "约55-75元" },
+      { "type": "客滚船", "departure": "13:00", "arrival": "14:30", "duration": "90分钟", "price": "约45-65元" },
+      { "type": "高速客船", "departure": "14:30", "arrival": "15:30", "duration": "60分钟", "price": "约55-75元" },
+      { "type": "高速客船", "departure": "16:00", "arrival": "17:00", "duration": "60分钟", "price": "约55-75元" },
+      { "type": "客滚船", "departure": "18:00", "arrival": "19:30", "duration": "90分钟", "price": "约45-65元" }
+    ]
+  },
+  "notes": [
+    "船班时刻会根据季节和天气情况调整，建议出行前通过「嵊泗客运」微信公众号或官网查询最新班次",
+    "旺季（5月-10月）建议提前1-3天购票",
+    "高速客船速度快但抗风浪能力较弱，如遇大风可能停航",
+    "客滚船可载车，如需带车上岛需选择客滚船",
+    "沈家湾码头位于上海洋山港，从上海市区驾车约1.5-2小时"
+  ],
+  "booking": {
+    "website": "https://www.ssky123.com",
+    "wechat": "嵊泗客运",
+    "phone": "0580-5258580"
+  }
+}
