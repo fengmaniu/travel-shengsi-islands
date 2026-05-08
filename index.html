@@ -3,1060 +3,795 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>嵊泗本岛 · 景点可视化</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<title>小爱亲子欢乐营 · 声音探寻</title>
 <style>
 :root {
-  --bg: #f5f3ef;
-  --card: #ffffff;
-  --text: #2c3e50;
-  --muted: #7f8c8d;
-  --accent: #2980b9;
-  --accent-light: #eaf2f8;
-  --danger: #e74c3c;
-  --warn: #f39c12;
-  --green: #27ae60;
-  --orange: #e67e22;
-  --orange-light: #fdf2e9;
-  --border: #e0dcd5;
-  --shadow: 0 2px 12px rgba(0,0,0,.08);
-  --radius: 12px;
+  --primary: #FF6B9D;
+  --secondary: #FFD93D;
+  --accent: #6BCB77;
+  --sky: #4D96FF;
+  --soft-pink: #FFE5E5;
+  --soft-yellow: #FFF9E3;
+  --soft-green: #E8F8E8;
+  --soft-blue: #E6F3FF;
+  --text: #333333;
+  --light-text: #666666;
+  --radius: 20px;
+  --shadow: 0 8px 24px rgba(255, 107, 157, 0.15);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  background: var(--bg);
-  height: 100vh; width: 100vw;
-  display: flex;
-  overflow: hidden;
+  font-family: 'Comic Sans MS', 'PingFang SC', 'Microsoft YaHei', cursive, sans-serif;
+  background: linear-gradient(180deg, #FFE5E5 0%, #E6F3FF 50%, #E8F8E8 100%);
+  min-height: 100vh;
+  padding: 20px;
 }
 
-/* === SIDEBAR === */
-.sidebar {
-  width: 380px; min-width: 380px;
-  height: 100vh;
-  background: var(--bg);
-  display: flex; flex-direction: column;
-  border-right: 1px solid var(--border);
+/* 装饰元素 */
+.decor-star {
+  position: fixed;
+  font-size: 30px;
+  opacity: 0.6;
+  pointer-events: none;
   z-index: 1000;
-  box-shadow: var(--shadow);
 }
+.decor-star:nth-child(1) { top: 10%; left: 5%; }
+.decor-star:nth-child(2) { top: 25%; right: 8%; }
+.decor-star:nth-child(3) { bottom: 30%; left: 10%; }
+.decor-star:nth-child(4) { bottom: 15%; right: 15%; }
+.decor-star:nth-child(5) { top: 60%; left: 85%; }
 
-.sidebar-header {
-  padding: 20px 24px 14px;
-  background: linear-gradient(135deg, #1a5276, #2980b9);
-  color: #fff;
-  flex-shrink: 0;
-}
-.sidebar-header h1 { font-size: 22px; font-weight: 700; }
-.sidebar-header p  { font-size: 13px; opacity: .85; margin-top: 4px; }
-
-/* sidebar scrollable content */
-.sidebar-content {
-  flex: 1; overflow-y: auto;
-  padding: 12px 16px;
-}
-.sidebar-content::-webkit-scrollbar { width: 4px; }
-.sidebar-content::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
-
-/* section titles */
-.section-title {
-  font-size: 13px; font-weight: 600; color: var(--muted);
-  margin: 14px 0 8px; padding-left: 4px;
-  text-transform: uppercase; letter-spacing: .5px;
-}
-.section-title:first-child { margin-top: 0; }
-
-/* spot list */
-.spot-card {
-  background: var(--card);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-  margin-bottom: 10px;
-  cursor: pointer;
-  border: 2px solid transparent;
-  box-shadow: 0 1px 4px rgba(0,0,0,.04);
-  transition: all .2s ease;
-  display: flex; gap: 12px; align-items: center;
-}
-.spot-card:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
-.spot-card.active { border-color: var(--accent); background: var(--accent-light); }
-
-.spot-card .emoji { font-size: 32px; flex-shrink: 0; line-height: 1; }
-.spot-card .info { flex: 1; min-width: 0; }
-.spot-card .name { font-size: 15px; font-weight: 600; color: var(--text); }
-.spot-card .brief { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-/* === WEATHER PANEL === */
-.weather-panel {
-  background: var(--card);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-  box-shadow: 0 1px 4px rgba(0,0,0,.04);
-  margin-bottom: 10px;
-}
-.weather-current {
-  display: flex; align-items: center; gap: 12px;
-  margin-bottom: 10px;
-}
-.weather-current .weather-icon { font-size: 36px; }
-.weather-current .weather-info { flex: 1; }
-.weather-current .temp { font-size: 24px; font-weight: 700; color: var(--text); }
-.weather-current .weather-desc { font-size: 13px; color: var(--muted); margin-top: 2px; }
-.weather-current .weather-detail { font-size: 12px; color: var(--muted); margin-top: 2px; }
-
-.weather-forecast {
-  display: flex; gap: 6px;
-  border-top: 1px solid var(--border);
-  padding-top: 10px;
-}
-.forecast-day {
-  flex: 1; text-align: center;
-  padding: 6px 4px;
-  border-radius: 8px;
-  background: var(--bg);
-}
-.forecast-day .day-name { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-.forecast-day .day-icon { font-size: 20px; margin-bottom: 2px; }
-.forecast-day .day-temp { font-size: 11px; font-weight: 600; color: var(--text); }
-
-/* === FOOD PANEL === */
-.food-tabs {
-  display: flex; gap: 8px; margin-bottom: 10px;
-}
-.food-tab {
-  flex: 1; padding: 8px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--card);
-  font-size: 13px; font-weight: 600;
-  color: var(--text); cursor: pointer;
-  text-align: center; transition: all .2s;
-}
-.food-tab:hover { background: var(--accent-light); }
-.food-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-.specialty-grid {
-  display: grid; grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-.specialty-item {
-  background: var(--card);
-  border-radius: 10px;
-  padding: 10px;
-  box-shadow: 0 1px 4px rgba(0,0,0,.04);
+/* 头部 */
+.header {
   text-align: center;
-  transition: transform .2s;
-}
-.specialty-item:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
-.specialty-item .s-emoji { font-size: 28px; margin-bottom: 4px; }
-.specialty-item .s-name { font-size: 13px; font-weight: 600; color: var(--text); }
-.specialty-item .s-season { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-.restaurant-card {
-  background: var(--card);
+  padding: 40px 20px;
+  background: linear-gradient(135deg, #FF6B9D 0%, #FFD93D 100%);
   border-radius: var(--radius);
-  padding: 12px 14px;
-  margin-bottom: 8px;
-  cursor: pointer;
-  border: 2px solid transparent;
-  box-shadow: 0 1px 4px rgba(0,0,0,.04);
-  transition: all .2s ease;
-}
-.restaurant-card:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
-.restaurant-card.active { border-color: var(--orange); background: var(--orange-light); }
-.restaurant-card .r-header { display: flex; align-items: center; gap: 10px; }
-.restaurant-card .r-emoji { font-size: 26px; }
-.restaurant-card .r-name { font-size: 14px; font-weight: 600; color: var(--text); }
-.restaurant-card .r-rating { font-size: 12px; color: var(--warn); font-weight: 700; margin-left: auto; }
-.restaurant-card .r-meta { font-size: 12px; color: var(--muted); margin-top: 6px; display: flex; gap: 12px; }
-.restaurant-card .r-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
-.restaurant-card .r-tag {
-  font-size: 11px; padding: 2px 8px;
-  background: var(--bg); border-radius: 10px;
-  color: var(--muted);
-}
-
-.food-tab-content { display: none; }
-.food-tab-content.active { display: block; }
-
-/* === FERRY PANEL === */
-.ferry-panel {
-  background: var(--card);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-  box-shadow: 0 1px 4px rgba(0,0,0,.04);
-  margin-bottom: 10px;
-}
-.ferry-route {
-  display: flex; align-items: center; justify-content: center;
-  gap: 8px; margin-bottom: 12px;
-  padding-bottom: 12px; border-bottom: 1px solid var(--border);
-}
-.ferry-route .route-dot {
-  width: 10px; height: 10px; border-radius: 50%;
-  background: var(--accent);
-}
-.ferry-route .route-line {
-  flex: 1; height: 2px;
-  background: linear-gradient(90deg, var(--accent), var(--green));
-  position: relative;
-}
-.ferry-route .route-line::after {
-  content: '➤'; position: absolute; right: -2px; top: -7px;
-  font-size: 10px; color: var(--green);
-}
-.ferry-route .route-name {
-  font-size: 13px; font-weight: 600; color: var(--text);
-}
-.ferry-route .route-emoji {
-  font-size: 20px;
-}
-.ferry-info {
-  display: flex; gap: 12px; margin-bottom: 12px;
-  font-size: 12px; color: var(--muted);
-}
-.ferry-info span {
-  background: var(--bg); padding: 4px 10px;
-  border-radius: 12px;
-}
-.ferry-tabs {
-  display: flex; gap: 8px; margin-bottom: 10px;
-}
-.ferry-tab {
-  flex: 1; padding: 8px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--card);
-  font-size: 12px; font-weight: 600;
-  color: var(--text); cursor: pointer;
-  text-align: center; transition: all .2s;
-}
-.ferry-tab:hover { background: var(--accent-light); }
-.ferry-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-.ferry-schedule {
-  display: none;
-}
-.ferry-schedule.active { display: block; }
-.ferry-item {
-  display: flex; align-items: center; gap: 10px;
-  padding: 10px 0; border-bottom: 1px solid var(--border);
-}
-.ferry-item:last-child { border-bottom: none; }
-.ferry-item .ferry-type {
-  font-size: 11px; padding: 2px 8px;
-  background: var(--accent-light); border-radius: 10px;
-  color: var(--accent); font-weight: 600;
-  white-space: nowrap;
-}
-.ferry-item .ferry-type.slow {
-  background: var(--orange-light);
-  color: var(--orange);
-}
-.ferry-item .ferry-time {
-  flex: 1;
-}
-.ferry-item .ferry-depart {
-  font-size: 14px; font-weight: 700; color: var(--text);
-}
-.ferry-item .ferry-arrive {
-  font-size: 11px; color: var(--muted);
-}
-.ferry-item .ferry-duration {
-  font-size: 11px; color: var(--muted);
-  text-align: right;
-}
-.ferry-item .ferry-price {
-  font-size: 11px; color: var(--green);
-  font-weight: 600;
-}
-.ferry-notes {
-  margin-top: 12px; padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
-.ferry-notes h4 {
-  font-size: 12px; color: var(--muted); margin-bottom: 8px;
-}
-.ferry-notes ul {
-  list-style: none; padding: 0; margin: 0;
-}
-.ferry-notes li {
-  font-size: 11px; color: var(--text);
-  padding: 4px 0; padding-left: 14px;
-  position: relative;
-}
-.ferry-notes li::before {
-  content: '•'; position: absolute; left: 0;
-  color: var(--accent);
-}
-.ferry-booking {
-  margin-top: 12px; padding-top: 12px;
-  border-top: 1px solid var(--border);
-  display: flex; gap: 8px; flex-wrap: wrap;
-}
-.ferry-booking a, .ferry-booking span {
-  font-size: 11px; padding: 4px 10px;
-  background: var(--green); color: #fff;
-  border-radius: 12px; text-decoration: none;
-  display: inline-flex; align-items: center; gap: 4px;
-}
-.ferry-booking span {
-  background: var(--bg); color: var(--text);
-}
-
-/* === MATRIX PANEL === */
-.matrix-toggle {
-  width: 100%; padding: 10px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 14px; font-weight: 600;
-  color: var(--text); cursor: pointer;
-  transition: background .2s;
-  margin-bottom: 10px;
-}
-.matrix-toggle:hover { background: var(--accent-light); }
-
-.matrix-panel {
-  display: none;
-  max-height: 280px; overflow: auto;
-  margin-bottom: 10px;
-  background: var(--card);
-  border-radius: var(--radius);
+  margin-bottom: 30px;
   box-shadow: var(--shadow);
-}
-.matrix-panel.open { display: block; }
-
-.matrix-panel table {
-  width: 100%; border-collapse: collapse;
-  font-size: 11px;
-}
-.matrix-panel th, .matrix-panel td {
-  padding: 6px 5px; text-align: center;
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
-}
-.matrix-panel th {
-  background: #2c3e50; color: #fff;
-  position: sticky; top: 0; z-index: 1;
-  font-weight: 500;
-}
-.matrix-panel td:first-child, .matrix-panel th:first-child {
-  text-align: left; font-weight: 600;
-  padding-left: 10px;
-}
-.matrix-panel .time-cell { font-weight: 600; }
-.matrix-panel .time-fast { color: var(--green); }
-.matrix-panel .time-mid { color: var(--warn); }
-.matrix-panel .time-slow { color: var(--danger); }
-
-/* === MAP === */
-.map-container { flex: 1; height: 100vh; position: relative; }
-#map { width: 100%; height: 100%; }
-
-/* custom marker styles */
-.custom-marker {
-  display: flex; align-items: center; justify-content: center;
-  width: 44px; height: 44px; border-radius: 50%;
-  background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.25);
-  font-size: 24px; border: 3px solid var(--accent);
-  transition: transform .2s;
-}
-.custom-marker.selected {
-  border-color: var(--danger);
-  transform: scale(1.25);
-  box-shadow: 0 0 0 6px rgba(231,76,60,.25);
-}
-
-/* restaurant marker */
-.restaurant-marker {
-  display: flex; align-items: center; justify-content: center;
-  width: 38px; height: 38px; border-radius: 50%;
-  background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.25);
-  font-size: 20px; border: 3px solid var(--orange);
-  transition: transform .2s;
-}
-.restaurant-marker.selected {
-  border-color: var(--danger);
-  transform: scale(1.25);
-  box-shadow: 0 0 0 6px rgba(231,76,60,.25);
-}
-
-/* drive-time label on polylines */
-.drive-label {
-  background: rgba(0,0,0,.78); color: #fff;
-  padding: 3px 8px; border-radius: 10px;
-  font-size: 11px; font-weight: 700;
-  white-space: nowrap; border: none;
-  box-shadow: 0 1px 6px rgba(0,0,0,.3);
-}
-
-/* === DETAIL MODAL === */
-.modal-overlay {
-  display: none; position: fixed; inset: 0;
-  background: rgba(0,0,0,.45); z-index: 2000;
-  align-items: center; justify-content: center;
-}
-.modal-overlay.open { display: flex; }
-
-.modal {
-  background: #fff; border-radius: 16px;
-  max-width: 440px; width: 90%;
-  box-shadow: 0 12px 40px rgba(0,0,0,.25);
+  position: relative;
   overflow: hidden;
-  animation: modalIn .25s ease;
 }
-@keyframes modalIn { from { opacity: 0; transform: translateY(20px) scale(.96); } }
-
-.modal-header {
-  padding: 18px 24px 0; display: flex; gap: 14px; align-items: center;
+.header::before {
+  content: '✨';
+  position: absolute;
+  top: 10px;
+  left: 20px;
+  font-size: 40px;
+  animation: twinkle 2s ease-in-out infinite;
 }
-.modal-header .emoji { font-size: 40px; }
-.modal-header h2 { font-size: 20px; color: var(--text); }
-.modal-body { padding: 14px 24px 10px; }
-.modal-body .desc { font-size: 14px; color: var(--text); line-height: 1.7; }
-
-.modal-times { padding: 0 24px 18px; }
-.modal-times h4 { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
-.modal-times .time-row {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 6px 0; font-size: 13px;
-  border-bottom: 1px solid #f0f0f0;
+.header::after {
+  content: '🎵';
+  position: absolute;
+  bottom: 10px;
+  right: 20px;
+  font-size: 40px;
+  animation: bounce 1s ease-in-out infinite;
 }
-.modal-times .time-row:last-child { border: none; }
-.modal-times .dest { color: var(--text); }
-.modal-times .mins { font-weight: 700; }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
-.modal-meta { padding: 0 24px 14px; }
-.modal-meta .meta-row {
-  display: flex; justify-content: space-between;
-  font-size: 13px; padding: 4px 0;
+.header h1 {
+  font-size: 28px;
+  color: white;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+  margin-bottom: 10px;
+}
+.header p {
+  font-size: 16px;
+  color: rgba(255,255,255,0.9);
+}
+
+/* 卡片 */
+.card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 25px;
+  margin-bottom: 25px;
+  box-shadow: var(--shadow);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 32px rgba(255, 107, 157, 0.2);
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  font-size: 20px;
+  color: var(--primary);
+}
+.card-title .emoji {
+  font-size: 28px;
+  background: var(--soft-pink);
+  padding: 10px;
+  border-radius: 15px;
+}
+
+/* 活动主题 */
+.theme-card {
+  background: linear-gradient(135deg, #FFF9E3 0%, #FFE5E5 100%);
+  border: 3px dashed var(--secondary);
+}
+.theme-content {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  font-size: 15px;
+  line-height: 1.8;
   color: var(--text);
 }
-.modal-meta .meta-label { color: var(--muted); }
-.modal-tags { padding: 0 24px 10px; display: flex; gap: 6px; flex-wrap: wrap; }
-.modal-tags .tag {
-  font-size: 12px; padding: 3px 10px;
-  background: var(--accent-light); border-radius: 12px;
-  color: var(--accent);
-}
-.modal-recommend { padding: 0 24px 14px; }
-.modal-recommend h4 { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-.modal-recommend .rec-list { display: flex; gap: 6px; flex-wrap: wrap; }
-.modal-recommend .rec-item {
-  font-size: 12px; padding: 3px 10px;
-  background: var(--orange-light); border-radius: 12px;
-  color: var(--orange);
+.theme-content strong {
+  color: var(--primary);
 }
 
-.modal-close {
-  display: block; margin: 0 24px 16px auto;
-  padding: 8px 20px; border-radius: 8px;
-  border: none; background: var(--accent);
-  color: #fff; font-size: 14px; cursor: pointer;
+/* 活动时间 */
+.time-card .time-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 18px;
+  color: var(--text);
+}
+.time-card .calendar {
+  background: var(--soft-blue);
+  padding: 15px 25px;
+  border-radius: 15px;
+  text-align: center;
+}
+.time-card .calendar .date {
+  font-size: 32px;
+  font-weight: bold;
+  color: var(--sky);
+}
+.time-card .calendar .label {
+  font-size: 12px;
+  color: var(--light-text);
 }
 
-/* === LOADING === */
-.loading-indicator {
-  display: flex; align-items: center; justify-content: center;
-  padding: 40px; color: var(--muted); font-size: 14px;
+/* 活动内容 */
+.activity-card {
+  background: white;
 }
-.error-message {
-  padding: 20px; color: var(--danger); text-align: center; font-size: 14px;
+.activity-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.activity-header .badge {
+  background: var(--accent);
+  color: white;
+  padding: 6px 15px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
 }
 
-/* === RESPONSIVE === */
+.activity-desc {
+  background: var(--soft-green);
+  padding: 18px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.activity-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+.info-item {
+  background: var(--soft-blue);
+  padding: 15px;
+  border-radius: 12px;
+  text-align: center;
+}
+.info-item .icon {
+  font-size: 24px;
+  margin-bottom: 5px;
+}
+.info-item .label {
+  font-size: 12px;
+  color: var(--light-text);
+}
+.info-item .value {
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--sky);
+}
+
+.activity-plan {
+  margin-bottom: 20px;
+}
+.plan-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: var(--primary);
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.plan-list {
+  list-style: none;
+}
+.plan-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 12px 0;
+  border-bottom: 2px dashed #f0f0f0;
+}
+.plan-list li:last-child { border-bottom: none; }
+.plan-list li .step {
+  background: var(--primary);
+  color: white;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+.plan-list li .content {
+  flex: 1;
+}
+.plan-list li .title {
+  font-weight: bold;
+  color: var(--text);
+  margin-bottom: 3px;
+}
+.plan-list li .desc {
+  font-size: 13px;
+  color: var(--light-text);
+}
+
+.activity-route {
+  background: var(--soft-yellow);
+  padding: 18px;
+  border-radius: 15px;
+}
+.activity-route img {
+  width: 100%;
+  border-radius: 10px;
+  margin-top: 12px;
+}
+
+/* 报名区域 */
+.signup-card {
+  background: linear-gradient(135deg, #FF6B9D 0%, #FFD93D 100%);
+  color: white;
+}
+.signup-card .card-title .emoji {
+  background: rgba(255,255,255,0.2);
+}
+.signup-card .card-title {
+  color: white;
+}
+.signup-form {
+  margin-top: 20px;
+}
+.form-group {
+  margin-bottom: 15px;
+}
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+.form-group input {
+  width: 100%;
+  padding: 12px 15px;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-family: inherit;
+}
+.form-group select {
+  width: 100%;
+  padding: 12px 15px;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-family: inherit;
+  background: white;
+}
+.signup-btn {
+  width: 100%;
+  padding: 15px;
+  background: white;
+  color: var(--primary);
+  border: none;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.signup-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+/* 安全须知 */
+.safety-card .safety-list {
+  list-style: none;
+}
+.safety-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+}
+.safety-list li .icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.safety-list li .text {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+/* 物品准备 */
+.items-card .items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 15px;
+}
+.item-box {
+  background: var(--soft-pink);
+  padding: 15px;
+  border-radius: 15px;
+  text-align: center;
+  transition: transform 0.3s ease;
+}
+.item-box:hover {
+  transform: scale(1.05);
+}
+.item-box .icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+.item-box .name {
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--primary);
+}
+
+/* 页脚 */
+.footer {
+  text-align: center;
+  padding: 25px;
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-top: 30px;
+}
+.footer .heart {
+  color: var(--primary);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+.footer p {
+  color: var(--light-text);
+  font-size: 14px;
+}
+
+/* 弹窗 */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open {
+  display: flex;
+}
+.modal {
+  background: white;
+  border-radius: var(--radius);
+  padding: 30px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+  animation: modalIn 0.3s ease;
+}
+@keyframes modalIn { from { opacity: 0; transform: scale(0.9); } }
+.modal .emoji {
+  font-size: 60px;
+  margin-bottom: 15px;
+}
+.modal h3 {
+  color: var(--primary);
+  margin-bottom: 10px;
+}
+.modal p {
+  color: var(--light-text);
+  line-height: 1.6;
+}
+.modal-btn {
+  margin-top: 20px;
+  padding: 12px 30px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 25px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* 响应式 */
 @media (max-width: 768px) {
-  body { flex-direction: column; }
-  .sidebar {
-    width: 100%; min-width: unset;
-    height: auto; max-height: 45vh;
-    flex-shrink: 0; border-right: none;
-    border-bottom: 1px solid var(--border);
+  body {
+    padding: 10px;
   }
-  .sidebar-header { padding: 14px 16px 10px; }
-  .sidebar-header h1 { font-size: 18px; }
-  .sidebar-content { padding: 8px 12px; }
-  .spot-card { padding: 10px 12px; }
-  .spot-card .emoji { font-size: 26px; }
-  .spot-card .name { font-size: 13px; }
-  .spot-card .brief { display: none; }
-  .map-container { flex: 1; height: auto; }
-  .weather-forecast { flex-wrap: wrap; }
-  .forecast-day { min-width: 60px; }
+  .header h1 {
+    font-size: 22px;
+  }
+  .activity-info {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 </style>
 </head>
 <body>
+<!-- 装饰元素 -->
+<div class="decor-star">🌟</div>
+<div class="decor-star">🎶</div>
+<div class="decor-star">💫</div>
+<div class="decor-star">🎵</div>
+<div class="decor-star">✨</div>
 
-<!-- === SIDEBAR === -->
-<aside class="sidebar">
-  <div class="sidebar-header">
-    <h1>🏝️ 嵊泗本岛</h1>
-    <p>泗礁岛 · 景点分布 & 美食 & 天气</p>
+<!-- 头部 -->
+<header class="header">
+  <h1>🎧 小爱亲子欢乐营 · 声音探寻</h1>
+  <p>待问中四班专属活动 🌿</p>
+</header>
+
+<!-- 活动主题 -->
+<section class="card theme-card">
+  <div class="card-title">
+    <span class="emoji">🎯</span>
+    <span>活动主题</span>
+  </div>
+  <div class="theme-content">
+    <strong>探秘声音</strong>主题，家长陪同孩子走进大自然，聆听、感受和发现不同动物的声音，在亲近自然的过程中探索声音的奥秘，培养幼儿的听觉敏感度、观察力和对自然的热爱，同时增进亲子情感联结。
+  </div>
+</section>
+
+<!-- 活动时间 -->
+<section class="card time-card">
+  <div class="card-title">
+    <span class="emoji">📅</span>
+    <span>活动时间</span>
+  </div>
+  <div class="time-info">
+    <div class="calendar">
+      <div class="date">周末</div>
+      <div class="label">半天时间</div>
+    </div>
+    <div style="flex:1;">
+      <p style="font-weight:bold;color:var(--primary);">活动时长：约2小时</p>
+      <p style="font-size:14px;color:var(--light-text);">具体日期另行通知</p>
+    </div>
+  </div>
+</section>
+
+<!-- 活动一：松江天马山徒步寻音 -->
+<section class="card activity-card">
+  <div class="activity-header">
+    <div class="card-title">
+      <span class="emoji">🏔️</span>
+      <span>活动一：松江天马山徒步寻音</span>
+    </div>
+    <span class="badge">推荐方案</span>
+  </div>
+  
+  <div class="activity-desc">
+    🌲 <strong>上海天马山</strong>位于松江区佘山镇，是上海陆上海拔较高的山林之一。山林植被茂密，有古木、竹林、山洞等景观，沿途可偶遇野猫、鸟类、昆虫等小动物。山林环境安静，适合聆听自然声音，开展徒步探秘活动。景区内有平缓的亲子徒步环线，全程2-3小时可轻松走完。
   </div>
 
-  <div class="sidebar-content" id="sidebarContent">
-    <div class="loading-indicator">加载数据中...</div>
+  <div class="activity-info">
+    <div class="info-item">
+      <div class="icon">🎫</div>
+      <div class="label">门票</div>
+      <div class="value">10元/成人<br>1.3米以下免费</div>
+    </div>
+    <div class="info-item">
+      <div class="icon">🚶</div>
+      <div class="label">行程</div>
+      <div class="value">4km环线<br>爬升较少</div>
+    </div>
+    <div class="info-item">
+      <div class="icon">⏰</div>
+      <div class="label">时长</div>
+      <div class="value">约2小时</div>
+    </div>
+    <div class="info-item">
+      <div class="icon">🧒</div>
+      <div class="label">难度</div>
+      <div class="value">低难度<br>亲子友好</div>
+    </div>
   </div>
-</aside>
 
-<!-- === MAP === -->
-<div class="map-container">
-  <div id="map"></div>
+  <div class="activity-plan">
+    <div class="plan-title">
+      <span>📋</span>
+      <span>活动流程</span>
+    </div>
+    <ul class="plan-list">
+      <li>
+        <span class="step">1</span>
+        <div class="content">
+          <div class="title">🎵 开场热身 · 声音游戏</div>
+          <div class="desc">学习聆听大自然的方法，进行有趣的声音模仿游戏，让孩子们快速融入活动氛围</div>
+        </div>
+      </li>
+      <li>
+        <span class="step">2</span>
+        <div class="content">
+          <div class="title">🦋 自然探索 · 声音寻宝</div>
+          <div class="desc">徒步过程中寻找并记录各种自然声音：鸟鸣、风声、树叶沙沙声、小动物叫声等</div>
+        </div>
+      </li>
+      <li>
+        <span class="step">3</span>
+        <div class="content">
+          <div class="title">🎨 声音记录 · 创意绘画</div>
+          <div class="desc">小朋友用画笔描绘出听到的声音"物体"，发挥想象力创作属于自己的声音画作</div>
+        </div>
+      </li>
+      <li>
+        <span class="step">4</span>
+        <div class="content">
+          <div class="title">🖼️ 作品展示 · 分享交流</div>
+          <div class="desc">走完全程后进行作品展示，每个小朋友分享自己听到的有趣声音和创作灵感</div>
+        </div>
+      </li>
+      <li>
+        <span class="step">5</span>
+        <div class="content">
+          <div class="title">📸 合影留念 · 欢乐返程</div>
+          <div class="desc">集体合影记录美好时光，颁发"声音探险家"小勋章</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="activity-route">
+    <p style="font-weight:bold;color:var(--sky);margin-bottom:5px;">📍 路线参考</p>
+    <img src="https://neeko-copilot.bytedance.net/api/text_to_image?prompt=beautiful%20mountain%20hiking%20trail%20map%20with%20colorful%20markers%20and%20paths%20for%20children%20activity&image_size=landscape_16_9" alt="天马山徒步路线图">
+  </div>
+</section>
+
+<!-- 活动二：庄行郊野公园 -->
+<section class="card activity-card">
+  <div class="activity-header">
+    <div class="card-title">
+      <span class="emoji">🌳</span>
+      <span>活动二：庄行郊野公园</span>
+    </div>
+    <span class="badge">备选方案</span>
+  </div>
+  
+  <div class="activity-desc">
+    🌸 <strong>庄行郊野公园</strong>位于奉贤区，公园内有原生态林地、开阔草坪。这里是城市中的天然氧吧，鸟语花香，是亲子户外活动的绝佳选择。
+  </div>
+
+  <div class="activity-info">
+    <div class="info-item">
+      <div class="icon">🎫</div>
+      <div class="label">门票</div>
+      <div class="value">免费</div>
+    </div>
+    <div class="info-item">
+      <div class="icon">🚶</div>
+      <div class="label">行程</div>
+      <div class="value">3km步行<br>平坦步道</div>
+    </div>
+    <div class="info-item">
+      <div class="icon">⏰</div>
+      <div class="label">时长</div>
+      <div class="value">约1.5小时</div>
+    </div>
+    <div class="info-item">
+      <div class="icon">🧒</div>
+      <div class="label">难度</div>
+      <div class="value">低难度<br>推车友好</div>
+    </div>
+  </div>
+
+  <div class="activity-plan">
+    <div class="plan-title">
+      <span>📋</span>
+      <span>活动流程</span>
+    </div>
+    <ul class="plan-list">
+      <li>
+        <span class="step">1</span>
+        <div class="content">
+          <div class="title">🎵 音乐律动 · 热身操</div>
+          <div class="desc">跟着欢快的音乐做热身运动，唤醒身体和耳朵</div>
+        </div>
+      </li>
+      <li>
+        <span class="step">2</span>
+        <div class="content">
+          <div class="title">🐦 草地寻声 · 自然观察</div>
+          <div class="desc">在草坪和树林中寻找各种鸟类、昆虫的声音</div>
+        </div>
+      </li>
+      <li>
+        <span class="step">3</span>
+        <div class="content">
+          <div class="title">🎨 声音艺术 · 创意表达</div>
+          <div class="desc">用自然材料创作声音艺术品，表达对自然声音的感受</div>
+        </div>
+      </li>
+      <li>
+        <span class="step">4</span>
+        <div class="content">
+          <div class="title">🖼️ 作品展示 · 分享喜悦</div>
+          <div class="desc">展示作品并分享今天最难忘的声音体验</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- 活动报名 -->
+<section class="card signup-card">
+  <div class="card-title">
+    <span class="emoji">📝</span>
+    <span>活动报名</span>
+  </div>
+  <p style="margin-bottom:20px;font-size:14px;">请家长们填写小朋友的信息，选择想要参加的活动方案哦~</p>
+  
+  <form class="signup-form" id="signupForm">
+    <div class="form-group">
+      <label>👦 小朋友姓名</label>
+      <input type="text" id="childName" placeholder="请输入小朋友姓名" required>
+    </div>
+    <div class="form-group">
+      <label>👨‍👩‍👧 家长联系方式</label>
+      <input type="tel" id="parentPhone" placeholder="请输入联系电话" required>
+    </div>
+    <div class="form-group">
+      <label>🎯 选择活动方案</label>
+      <select id="activitySelect" required>
+        <option value="">请选择活动方案</option>
+        <option value="option1">方案一：松江天马山徒步寻音</option>
+        <option value="option2">方案二：庄行郊野公园</option>
+      </select>
+    </div>
+    <button type="submit" class="signup-btn">🎊 立即报名</button>
+  </form>
+</section>
+
+<!-- 安全须知 -->
+<section class="card safety-card">
+  <div class="card-title">
+    <span class="emoji">⚠️</span>
+    <span>安全须知</span>
+  </div>
+  <ul class="safety-list">
+    <li>
+      <span class="icon">👨‍👩‍👧</span>
+      <span class="text"><strong>全程陪同：</strong>请家长全程陪同小朋友，确保孩子安全</span>
+    </li>
+    <li>
+      <span class="icon">🚶</span>
+      <span class="text"><strong>服从指挥：</strong>听从老师和工作人员的安排，不擅自离开队伍</span>
+    </li>
+    <li>
+      <span class="icon">🌿</span>
+      <span class="text"><strong>爱护自然：</strong>不采摘花草，不追逐小动物，保护自然环境</span>
+    </li>
+    <li>
+      <span class="icon">💧</span>
+      <span class="text"><strong>补充水分：</strong>活动过程中及时喝水，避免中暑</span>
+    </li>
+    <li>
+      <span class="icon">🩹</span>
+      <span class="text"><strong>随身携带：</strong>请携带少量常用药品，以备不时之需</span>
+    </li>
+  </ul>
+</section>
+
+<!-- 物品准备 -->
+<section class="card items-card">
+  <div class="card-title">
+    <span class="emoji">🎒</span>
+    <span>物品准备</span>
+  </div>
+  <div class="items-grid">
+    <div class="item-box">
+      <div class="icon">👕</div>
+      <div class="name">舒适衣物</div>
+    </div>
+    <div class="item-box">
+      <div class="icon">🥾</div>
+      <div class="name">运动鞋</div>
+    </div>
+    <div class="item-box">
+      <div class="icon">🧢</div>
+      <div class="name">遮阳帽</div>
+    </div>
+    <div class="item-box">
+      <div class="icon">🕶️</div>
+      <div class="name">太阳镜</div>
+    </div>
+    <div class="item-box">
+      <div class="icon">💧</div>
+      <div class="name">水杯</div>
+    </div>
+    <div class="item-box">
+      <div class="icon">🎨</div>
+      <div class="name">画具</div>
+    </div>
+    <div class="item-box">
+      <div class="icon">🦟</div>
+      <div class="name">防蚊用品</div>
+    </div>
+    <div class="item-box">
+      <div class="icon">🍪</div>
+      <div class="name">小零食</div>
+    </div>
+  </div>
+</section>
+
+<!-- 页脚 -->
+<footer class="footer">
+  <p>💕 <span class="heart">❤️</span> 待问中四班 · 小爱亲子欢乐营 <span class="heart">❤️</span> 💕</p>
+  <p style="margin-top:10px;font-size:12px;">让我们一起走进自然，聆听美好的声音</p>
+</footer>
+
+<!-- 弹窗 -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal">
+    <div class="emoji">🎉</div>
+    <h3>报名成功！</h3>
+    <p>感谢您的报名，我们会尽快与您联系确认活动详情~</p>
+    <button class="modal-btn" onclick="closeModal()">确定</button>
+  </div>
 </div>
 
-<!-- === DETAIL MODAL === -->
-<div class="modal-overlay" id="modalOverlay">
-  <div class="modal" id="modal"></div>
-</div>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-// ===== DATA =====
-let spots = [];
-let foodData = { specialties: [], restaurants: [] };
-let ferryData = null;
-const driveTime = {};
+const form = document.getElementById('signupForm');
+const modal = document.getElementById('successModal');
 
-async function loadData() {
-  try {
-    const [spotsRes, timesRes, foodRes, ferryRes] = await Promise.all([
-      fetch('api/spots.json'),
-      fetch('api/drive-times.json'),
-      fetch('api/food.json'),
-      fetch('api/ferry.json')
-    ]);
-
-    if (!spotsRes.ok || !timesRes.ok) {
-      throw new Error(`HTTP error: spots=${spotsRes.status}, times=${timesRes.status}`);
-    }
-
-    spots = await spotsRes.json();
-    const timesData = await timesRes.json();
-
-    if (foodRes.ok) {
-      foodData = await foodRes.json();
-    }
-
-    if (ferryRes.ok) {
-      ferryData = await ferryRes.json();
-    }
-
-    // build driveTime matrix
-    spots.forEach(s => { driveTime[s.id] = {}; });
-    timesData.pairs.forEach(({ from, to, minutes }) => {
-      driveTime[from][to] = minutes;
-      driveTime[to][from] = minutes;
-    });
-
-    return true;
-  } catch (error) {
-    console.error('Failed to load data:', error);
-    document.getElementById('sidebarContent').innerHTML =
-      '<div class="error-message">数据加载失败，请刷新重试<br><small>' + error.message + '</small></div>';
-    return false;
-  }
-}
-
-// ===== WEATHER =====
-function weatherCodeToInfo(code) {
-  const map = {
-    0: ['☀️', '晴'], 1: ['🌤️', '大部晴'], 2: ['⛅', '局部多云'], 3: ['☁️', '多云'],
-    45: ['🌫️', '雾'], 48: ['🌫️', '雾凇'],
-    51: ['🌦️', '小毛毛雨'], 53: ['🌦️', '中毛毛雨'], 55: ['🌧️', '大毛毛雨'],
-    61: ['🌧️', '小雨'], 63: ['🌧️', '中雨'], 65: ['🌧️', '大雨'],
-    66: ['🌨️', '冻雨'], 67: ['🌨️', '大冻雨'],
-    71: ['🌨️', '小雪'], 73: ['❄️', '中雪'], 75: ['❄️', '大雪'], 77: ['🌨️', '雪粒'],
-    80: ['🌦️', '小阵雨'], 81: ['🌧️', '中阵雨'], 82: ['⛈️', '大阵雨'],
-    85: ['🌨️', '小阵雪'], 86: ['❄️', '大阵雪'],
-    95: ['⛈️', '雷雨'], 96: ['⛈️', '雷冰雹'], 99: ['⛈️', '雷冰雹']
-  };
-  return map[code] || ['🌤️', '未知'];
-}
-
-async function loadWeather() {
-  try {
-    const url = 'https://api.open-meteo.com/v1/forecast?latitude=30.712&longitude=122.490&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia/Shanghai&forecast_days=5';
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('Weather API error');
-    const data = await res.json();
-    renderWeather(data);
-  } catch (e) {
-    console.warn('Weather load failed:', e);
-    document.getElementById('weatherPanel').innerHTML = '<div style="font-size:13px;color:var(--muted);text-align:center;padding:10px;">天气加载失败</div>';
-  }
-}
-
-function renderWeather(data) {
-  const cur = data.current;
-  const daily = data.daily;
-  const [icon, desc] = weatherCodeToInfo(cur.weather_code);
-
-  const dayNames = ['周日','周一','周二','周三','周四','周五','周六'];
-
-  let forecastHtml = '';
-  for (let i = 1; i < Math.min(5, daily.time.length); i++) {
-    const d = new Date(daily.time[i]);
-    const dayName = dayNames[d.getDay()];
-    const [dIcon] = weatherCodeToInfo(daily.weather_code[i]);
-    forecastHtml += `
-      <div class="forecast-day">
-        <div class="day-name">${dayName}</div>
-        <div class="day-icon">${dIcon}</div>
-        <div class="day-temp">${Math.round(daily.temperature_2m_min[i])}°/${Math.round(daily.temperature_2m_max[i])}°</div>
-      </div>`;
-  }
-
-  document.getElementById('weatherPanel').innerHTML = `
-    <div class="weather-current">
-      <div class="weather-icon">${icon}</div>
-      <div class="weather-info">
-        <div class="temp">${Math.round(cur.temperature_2m)}°C</div>
-        <div class="weather-desc">${desc} · 体感${Math.round(cur.apparent_temperature)}°C</div>
-        <div class="weather-detail">💧${cur.relative_humidity_2m}% · 💨${cur.wind_speed_10m}km/h</div>
-      </div>
-    </div>
-    <div class="weather-forecast">${forecastHtml}</div>`;
-}
-
-// ===== MAP =====
-const map = L.map('map', {
-  center: [30.712, 122.490],
-  zoom: 13,
-  zoomControl: true
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  modal.classList.add('open');
+  form.reset();
 });
-
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
-  subdomains: 'abcd',
-  maxZoom: 19
-}).addTo(map);
-
-const markers = {};
-const restaurantMarkers = {};
-const connectionLayer = L.layerGroup().addTo(map);
-let selectedId = null;
-let selectedRestaurantId = null;
-
-function createIcon(emoji, isSelected) {
-  return L.divIcon({
-    html: `<div class="custom-marker${isSelected ? ' selected' : ''}">${emoji}</div>`,
-    className: '',
-    iconSize: [44, 44],
-    iconAnchor: [22, 22],
-    popupAnchor: [0, -24]
-  });
-}
-
-function createRestaurantIcon(emoji, isSelected) {
-  return L.divIcon({
-    html: `<div class="restaurant-marker${isSelected ? ' selected' : ''}">${emoji}</div>`,
-    className: '',
-    iconSize: [38, 38],
-    iconAnchor: [19, 19],
-    popupAnchor: [0, -20]
-  });
-}
-
-// ===== SPOT SELECTION =====
-function selectSpot(id) {
-  if (selectedId === id) { clearSelection(); return; }
-  selectedId = id;
-  selectedRestaurantId = null;
-  updateMarkerStyles();
-  updateCards();
-  drawConnections();
-  flyToSpot(id);
-}
-
-function clearSelection() {
-  selectedId = null;
-  updateMarkerStyles();
-  updateCards();
-  connectionLayer.clearLayers();
-}
-
-function updateMarkerStyles() {
-  spots.forEach(s => {
-    markers[s.id].setIcon(createIcon(s.emoji, s.id === selectedId));
-  });
-  foodData.restaurants.forEach(r => {
-    if (restaurantMarkers[r.id]) {
-      restaurantMarkers[r.id].setIcon(createRestaurantIcon(r.emoji, r.id === selectedRestaurantId));
-    }
-  });
-}
-
-function flyToSpot(id) {
-  const s = spots.find(x => x.id === id);
-  map.flyTo([s.lat, s.lng], 15, { duration: .8 });
-}
-
-function timeClass(mins) {
-  if (mins <= 8) return 'time-fast';
-  if (mins <= 16) return 'time-mid';
-  return 'time-slow';
-}
-
-function drawConnections() {
-  connectionLayer.clearLayers();
-  if (!selectedId) return;
-
-  const from = spots.find(s => s.id === selectedId);
-
-  spots.forEach(to => {
-    if (to.id === selectedId) return;
-    const mins = driveTime[selectedId][to.id];
-
-    const latlngs = [[from.lat, from.lng], [to.lat, to.lng]];
-    const color = mins <= 8 ? '#27ae60' : mins <= 16 ? '#f39c12' : '#e74c3c';
-
-    const line = L.polyline(latlngs, {
-      color,
-      weight: 3,
-      opacity: .7,
-      dashArray: '8,6'
-    }).addTo(connectionLayer);
-
-    const mid = [(from.lat + to.lat)/2, (from.lng + to.lng)/2];
-    L.marker(mid, {
-      icon: L.divIcon({
-        html: `<div class="drive-label">${mins}分钟</div>`,
-        className: '',
-        iconSize: [60, 20],
-        iconAnchor: [30, 10]
-      })
-    }).addTo(connectionLayer);
-  });
-}
-
-// ===== RESTAURANT SELECTION =====
-function selectRestaurant(id) {
-  if (selectedRestaurantId === id) {
-    selectedRestaurantId = null;
-    updateMarkerStyles();
-    updateRestaurantCards();
-    return;
-  }
-  selectedRestaurantId = id;
-  selectedId = null;
-  updateMarkerStyles();
-  updateCards();
-  updateRestaurantCards();
-  connectionLayer.clearLayers();
-
-  const r = foodData.restaurants.find(x => x.id === id);
-  map.flyTo([r.lat, r.lng], 16, { duration: .8 });
-}
-
-function updateRestaurantCards() {
-  document.querySelectorAll('.restaurant-card').forEach(card => {
-    card.classList.toggle('active', card.dataset.id === selectedRestaurantId);
-  });
-}
-
-// ===== CARDS =====
-function updateCards() {
-  document.querySelectorAll('.spot-card').forEach(card => {
-    card.classList.toggle('active', card.dataset.id === selectedId);
-  });
-  document.querySelectorAll('.restaurant-card').forEach(card => {
-    card.classList.remove('active');
-  });
-}
-
-// ===== DETAIL MODAL (spot) =====
-function openSpotDetail(id) {
-  const s = spots.find(x => x.id === id);
-  const overlay = document.getElementById('modalOverlay');
-  const modal = document.getElementById('modal');
-
-  let timesHtml = '';
-  spots.forEach(other => {
-    if (other.id === id) return;
-    const mins = driveTime[id][other.id];
-    timesHtml += `<div class="time-row"><span class="dest">${other.emoji} ${other.name}</span><span class="mins ${timeClass(mins)}">${mins}分钟</span></div>`;
-  });
-
-  modal.innerHTML = `
-    <div class="modal-header"><span class="emoji">${s.emoji}</span><h2>${s.name}</h2></div>
-    <div class="modal-body"><p class="desc">${s.desc}</p></div>
-    <div class="modal-times"><h4>🚗 车程时间</h4>${timesHtml}</div>
-    <button class="modal-close" onclick="closeModal()">关闭</button>`;
-
-  overlay.classList.add('open');
-}
-
-// ===== DETAIL MODAL (restaurant) =====
-function openRestaurantDetail(id) {
-  const r = foodData.restaurants.find(x => x.id === id);
-  const overlay = document.getElementById('modalOverlay');
-  const modal = document.getElementById('modal');
-
-  const tagsHtml = r.tags.map(t => `<span class="tag">${t}</span>`).join('');
-  const recHtml = r.recommended.map(t => `<span class="rec-item">${t}</span>`).join('');
-
-  modal.innerHTML = `
-    <div class="modal-header"><span class="emoji">${r.emoji}</span><h2>${r.name}</h2></div>
-    <div class="modal-body"><p class="desc">${r.desc}</p></div>
-    <div class="modal-meta">
-      <div class="meta-row"><span class="meta-label">📍 地址</span><span>${r.address}</span></div>
-      <div class="meta-row"><span class="meta-label">💰 人均</span><span>${r.priceRange}</span></div>
-      <div class="meta-row"><span class="meta-label">⭐ 评分</span><span style="color:var(--warn);font-weight:700;">${r.rating}</span></div>
-    </div>
-    <div class="modal-tags">${tagsHtml}</div>
-    <div class="modal-recommend"><h4>🍽️ 推荐菜品</h4><div class="rec-list">${recHtml}</div></div>
-    <button class="modal-close" onclick="closeModal()">关闭</button>`;
-
-  overlay.classList.add('open');
-}
 
 function closeModal() {
-  document.getElementById('modalOverlay').classList.remove('open');
+  modal.classList.remove('open');
 }
 
-// close modal on overlay click
-document.getElementById('modalOverlay').addEventListener('click', e => {
-  if (e.target === e.currentTarget) closeModal();
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) {
+    closeModal();
+  }
 });
-
-// ===== RENDER SIDEBAR =====
-function renderSidebar() {
-  const container = document.getElementById('sidebarContent');
-
-  // Ferry section
-  let html = '';
-  if (ferryData) {
-    html += '<div class="section-title">🚢 船班信息</div>';
-    html += renderFerryPanel();
-  }
-
-  // Weather section
-  html += '<div class="section-title">🌤️ 实时天气</div>';
-  html += '<div class="weather-panel" id="weatherPanel"><div class="loading-indicator" style="padding:20px;">加载天气中...</div></div>';
-
-  // Spots section
-  html += '<div class="section-title">📍 景点</div>';
-  spots.forEach(s => {
-    html += `
-      <div class="spot-card" data-id="${s.id}" onclick="selectSpot('${s.id}')">
-        <span class="emoji">${s.emoji}</span>
-        <div class="info">
-          <div class="name">${s.name}</div>
-          <div class="brief">${s.desc}</div>
-        </div>
-      </div>`;
-  });
-
-  // Drive time matrix
-  html += '<div class="section-title">🚗 车程矩阵</div>';
-  html += '<button class="matrix-toggle" id="matrixToggle">📊 景点间车程矩阵 ▾</button>';
-  html += '<div class="matrix-panel" id="matrixPanel"></div>';
-
-  // Food section
-  html += '<div class="section-title">🍽️ 美食推荐</div>';
-  html += '<div class="food-tabs"><button class="food-tab active" data-tab="specialties">特色美食</button><button class="food-tab" data-tab="restaurants">推荐餐馆</button></div>';
-
-  // Specialties
-  html += '<div class="food-tab-content active" id="tabSpecialties"><div class="specialty-grid">';
-  foodData.specialties.forEach(s => {
-    html += `
-      <div class="specialty-item" title="${s.desc}">
-        <div class="s-emoji">${s.emoji}</div>
-        <div class="s-name">${s.name}</div>
-        <div class="s-season">${s.season}</div>
-      </div>`;
-  });
-  html += '</div></div>';
-
-  // Restaurants
-  html += '<div class="food-tab-content" id="tabRestaurants">';
-  foodData.restaurants.forEach(r => {
-    html += `
-      <div class="restaurant-card" data-id="${r.id}" onclick="selectRestaurant('${r.id}')">
-        <div class="r-header">
-          <span class="r-emoji">${r.emoji}</span>
-          <span class="r-name">${r.name}</span>
-          <span class="r-rating">⭐${r.rating}</span>
-        </div>
-        <div class="r-meta"><span>${r.priceRange}</span><span>${r.address}</span></div>
-        <div class="r-tags">${r.tags.map(t => `<span class="r-tag">${t}</span>`).join('')}</div>
-      </div>`;
-  });
-  html += '</div>';
-
-  container.innerHTML = html;
-
-  // Matrix toggle
-  document.getElementById('matrixToggle').addEventListener('click', () => {
-    document.getElementById('matrixPanel').classList.toggle('open');
-  });
-
-  // Food tabs
-  document.querySelectorAll('.food-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.food-tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.food-tab-content').forEach(c => c.classList.remove('active'));
-      tab.classList.add('active');
-      const target = tab.dataset.tab === 'specialties' ? 'tabSpecialties' : 'tabRestaurants';
-      document.getElementById(target).classList.add('active');
-    });
-  });
-
-  // Render matrix table
-  renderMatrix();
-}
-
-function renderMatrix() {
-  const panel = document.getElementById('matrixPanel');
-  let html = '<table><thead><tr><th></th>';
-  spots.forEach(s => { html += `<th>${s.name.slice(0,2)}</th>`; });
-  html += '</tr></thead><tbody>';
-
-  spots.forEach(from => {
-    html += `<tr><td>${from.name}</td>`;
-    spots.forEach(to => {
-      if (from.id === to.id) {
-        html += '<td>-</td>';
-      } else {
-        const mins = driveTime[from.id][to.id];
-        html += `<td class="time-cell ${timeClass(mins)}">${mins}'</td>`;
-      }
-    });
-    html += '</tr>';
-  });
-  html += '</tbody></table>';
-  panel.innerHTML = html;
-}
-
-function renderFerryPanel() {
-  const route = ferryData.route;
-  let html = '<div class="ferry-panel">';
-
-  // Route header
-  html += `<div class="ferry-route">
-    <span class="route-emoji">${route.fromEmoji}</span>
-    <span class="route-name">${route.from}</span>
-    <div class="route-line"></div>
-    <span class="route-name">${route.to}</span>
-    <span class="route-emoji">${route.toEmoji}</span>
-  </div>`;
-
-  // Route info
-  html += `<div class="ferry-info">
-    <span>📏 ${route.distance}</span>
-    <span>⚡ ${route.duration.fast}</span>
-  </div>`;
-
-  // Tabs
-  html += `<div class="ferry-tabs">
-    <button class="ferry-tab active" data-tab="weekday">工作日</button>
-    <button class="ferry-tab" data-tab="weekend">周末/节假日</button>
-  </div>`;
-
-  // Weekday schedule
-  html += '<div class="ferry-schedule active" id="ferryWeekday">';
-  ferryData.schedules.weekday.forEach(item => {
-    const typeClass = item.type === '客滚船' ? 'slow' : '';
-    html += `<div class="ferry-item">
-      <span class="ferry-type ${typeClass}">${item.type}</span>
-      <div class="ferry-time">
-        <div class="ferry-depart">${item.departure} <small>出发</small></div>
-        <div class="ferry-arrive">${item.arrival} 到达 · ${item.duration}</div>
-      </div>
-      <div class="ferry-price">${item.price}</div>
-    </div>`;
-  });
-  html += '</div>';
-
-  // Weekend schedule
-  html += '<div class="ferry-schedule" id="ferryWeekend">';
-  ferryData.schedules.weekend.forEach(item => {
-    const typeClass = item.type === '客滚船' ? 'slow' : '';
-    html += `<div class="ferry-item">
-      <span class="ferry-type ${typeClass}">${item.type}</span>
-      <div class="ferry-time">
-        <div class="ferry-depart">${item.departure} <small>出发</small></div>
-        <div class="ferry-arrive">${item.arrival} 到达 · ${item.duration}</div>
-      </div>
-      <div class="ferry-price">${item.price}</div>
-    </div>`;
-  });
-  html += '</div>';
-
-  // Notes
-  html += `<div class="ferry-notes">
-    <h4>📌 注意事项</h4>
-    <ul>`;
-  ferryData.notes.forEach(note => {
-    html += `<li>${note}</li>`;
-  });
-  html += `</ul></div>`;
-
-  // Booking info
-  html += `<div class="ferry-booking">
-    <a href="${ferryData.booking.website}" target="_blank">🌐 官网购票</a>
-    <span>📱 微信: ${ferryData.booking.wechat}</span>
-    <span>📞 ${ferryData.booking.phone}</span>
-  </div>`;
-
-  html += '</div>';
-  return html;
-}
-
-function initFerryTabs() {
-  document.querySelectorAll('.ferry-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.ferry-tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.ferry-schedule').forEach(s => s.classList.remove('active'));
-      tab.classList.add('active');
-      const target = tab.dataset.tab === 'weekday' ? 'ferryWeekday' : 'ferryWeekend';
-      document.getElementById(target).classList.add('active');
-    });
-  });
-}
-
-// ===== INIT =====
-async function init() {
-  const ok = await loadData();
-  if (!ok) return;
-
-  // Render sidebar
-  renderSidebar();
-
-  // Init ferry tabs
-  if (ferryData) {
-    initFerryTabs();
-  }
-
-  // Create spot markers
-  spots.forEach(s => {
-    const m = L.marker([s.lat, s.lng], { icon: createIcon(s.emoji, false) }).addTo(map);
-    m.on('click', () => {
-      selectSpot(s.id);
-      openSpotDetail(s.id);
-    });
-    markers[s.id] = m;
-  });
-
-  // Create restaurant markers
-  foodData.restaurants.forEach(r => {
-    const m = L.marker([r.lat, r.lng], { icon: createRestaurantIcon(r.emoji, false) }).addTo(map);
-    m.on('click', () => {
-      selectRestaurant(r.id);
-      openRestaurantDetail(r.id);
-    });
-    restaurantMarkers[r.id] = m;
-  });
-
-  // Load weather (non-blocking)
-  loadWeather();
-}
-
-init();
 </script>
 </body>
 </html>
